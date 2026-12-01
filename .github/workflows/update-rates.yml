@@ -1,0 +1,33 @@
+name: Cập nhật tỷ giá BIDV
+
+on:
+  schedule:
+    # Giờ UTC. 00,02,04,06,08,10 UTC = 7h, 9h, 11h, 13h, 15h, 17h giờ Việt Nam
+    - cron: "5 0-10/2 * * *"
+  workflow_dispatch: {}   # cho phép bấm chạy tay trong tab Actions
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-rates
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Lấy tỷ giá
+        run: node scripts/update-rates.mjs
+      - name: Lưu rates.json nếu có thay đổi
+        run: |
+          if git diff --quiet -- rates.json; then echo "Không có thay đổi"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add rates.json
+          git commit -m "Tỷ giá BIDV $(TZ=Asia/Ho_Chi_Minh date '+%d/%m/%Y %H:%M')"
+          git push
