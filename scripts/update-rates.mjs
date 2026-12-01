@@ -47,7 +47,27 @@ export function parseChunks(html) {
   return r;
 }
 
+// Cách chính: đọc dữ liệu JSON (__NEXT_DATA__) mà Báo Mới nhúng trong trang
+function findBoard(o, depth = 0) {
+  if (!o || typeof o !== "object" || depth > 40) return null;
+  if (Array.isArray(o.entries) && typeof o.lastUpdateTime === "string" && o.entries.some((e) => e && e.code)) return o;
+  for (const v of Object.values(o)) { const f = findBoard(v, depth + 1); if (f) return f; }
+  return null;
+}
+export function parseBaomoiJson(html) {
+  const m = html.match(/<script[^>]*id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
+  if (!m) return null;
+  const b = findBoard(JSON.parse(m[1])); if (!b) return null;
+  const dm = b.lastUpdateTime.match(/(\d{1,2})-(\d{1,2})-(\d{4})\s+(\d{1,2}:\d{2})/); if (!dm) return null;
+  const z = (v) => (typeof v === "number" && v > 0 ? v : toNum(v === 0 ? null : v));
+  const r = {};
+  for (const e of b.entries) { const c = normCode(e.code); if (c) r[c] = [z(e.buyCash), z(e.buyTransfer), z(e.sellCash) ?? z(e.sellTransfer)]; }
+  if (!r.USD) return null;
+  return { d: `${dm[3]}-${dm[2].padStart(2, "0")}-${dm[1].padStart(2, "0")}`, t: dm[4].padStart(5, "0"), src: "baomoi", r: order(r) };
+}
+
 export function parseBaomoi(html) {
+  try { const j = parseBaomoiJson(html); if (j) return j; } catch (e) { console.warn("JSON Báo Mới lỗi:", e.message); }
   const plain = text(html);
   const dm = plain.match(/Ngày\s*(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})\s*(?:lúc\s*)?(\d{1,2}:\d{2})/i);
   if (!dm) throw new Error("Báo Mới: không thấy ngày cập nhật");
@@ -55,8 +75,9 @@ export function parseBaomoi(html) {
   for (const tr of html.match(/<tr[\s\S]*?<\/tr>/gi) || []) {
     const cells = (tr.match(/<t[dh][\s\S]*?<\/t[dh]>/gi) || []).map(text);
     if (cells.length < 4) continue;
-    const c = normCode(cells[0]); if (!c) continue;
-    const tm = toNum(cells[1]), ck = toNum(cells[2]), ban = toNum(cells[3]) ?? toNum(cells[4]);
+    const k = cells.findIndex((x) => normCode(x)); if (k < 0 || cells.length < k + 4) continue;
+    const c = normCode(cells[k]);
+    const tm = toNum(cells[k + 1]), ck = toNum(cells[k + 2]), ban = toNum(cells[k + 3]) ?? toNum(cells[k + 4]);
     if (tm == null && ck == null && ban == null) continue;
     r[c] = [tm, ck, ban];
   }
