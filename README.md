@@ -34,4 +34,4 @@ scripts/update-rates.mjs           ← script lấy tỷ giá từ Báo Mới (d
 - Tỷ giá chỉ để tham khảo. Luôn đối chiếu trên hệ thống trước khi giải ngân.
 - Chạy thử script trên máy: `node scripts/update-rates.mjs` (cần Node 18 trở lên).
 
-Mọi góp ý xin vui lòng gửi tới Nguyễn Duy Linh - KHƯT 2 BIDV Hà Nội - 0939151102 - linhnd46.
+Ứng dụng được phát triển bởi Nguyễn Duy Linh. Mọi đóng góp, góp ý xin vui lòng gửi về email linhnd46@bidv.com.vn
