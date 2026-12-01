@@ -1084,7 +1084,7 @@ async function mtAIRead() {
 function mtAIState() {
   $("mtAiBtn").classList.toggle("hide", !MT.ai);
   $("mtReadNote").textContent = MT.ai
-    ? "Sau khi có đủ 2 mặt, AI (Claude) sẽ đọc chữ in trên thẻ và tự điền Họ tên, Số thẻ, Ngày sinh, Giới tính, Địa chỉ, Ngày cấp, Ngày hết hạn, Nơi cấp. Ảnh được gửi tới Claude để đọc và dùng lượt Claude của tài khoản đang mở app; lần đầu Claude sẽ hỏi bạn cho phép."
+    ? ""
     : "Hệ thống đọc mã QR trên mặt trước để lấy Họ tên, Số CCCD, Ngày sinh, Giới tính, Địa chỉ, Ngày cấp; Ngày hết hạn và Nơi cấp được tự tính theo quy định. Ảnh chỉ xử lý trên máy, không gửi đi đâu.";
 }
 (function mtInitAI() {
