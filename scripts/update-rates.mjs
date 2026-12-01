@@ -111,7 +111,7 @@ async function main() {
   const list = existsSync(FILE) ? JSON.parse(readFileSync(FILE, "utf8")) : [];
   const snap = await fetchSnap();
   const last = list[list.length - 1];
-  const same = last && last.d === snap.d && last.t === snap.t && JSON.stringify(last.r) === JSON.stringify(snap.r);
+  const same = last && JSON.stringify(last.r) === JSON.stringify(snap.r); // giá không đổi so với lần ghi gần nhất
   console.log(`Nguồn ${snap.src}: ${snap.d} ${snap.t} · USD Mua CK ${snap.r.USD[1]}`);
   if (same) { console.log("Không có thay đổi."); return; }
   if (list.some((s) => s.d === snap.d && JSON.stringify(s.r) === JSON.stringify(snap.r))) { console.log("Bảng giá này đã có trong ngày."); return; }
