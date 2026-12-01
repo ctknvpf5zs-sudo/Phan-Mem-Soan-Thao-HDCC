@@ -29,6 +29,24 @@ export const order = (r) => {
   return out;
 };
 
+// Dự phòng khi bảng không dùng <tr>/<td>: tách trang thành các mẩu chữ rồi đọc theo thứ tự
+const NUMTOK = /^(-|–|\d[\d.,]*)$/;
+export function parseChunks(html) {
+  const ch = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, " ").split(/<[^>]+>/)
+    .map((t) => t.replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim()).filter(Boolean);
+  const r = {};
+  for (let i = 0; i < ch.length; i++) {
+    const c = normCode(ch[i]); if (!c || !/^[A-Z]{3}(\s*\(.*\))?$/.test(ch[i])) continue;
+    let j = i + 1; if (ch[j] && ch[j].startsWith("(") && !NUMTOK.test(ch[j])) j++;
+    const v = []; while (j < ch.length && v.length < 4 && NUMTOK.test(ch[j])) v.push(ch[j++]);
+    if (v.length < 3 || r[c]) continue;
+    const tm = toNum(v[0]), ck = toNum(v[1]), ban = toNum(v[2]) ?? toNum(v[3]);
+    if (tm == null && ck == null && ban == null) continue;
+    r[c] = [tm, ck, ban];
+  }
+  return r;
+}
+
 export function parseBaomoi(html) {
   const plain = text(html);
   const dm = plain.match(/Ngày\s*(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})\s*(?:lúc\s*)?(\d{1,2}:\d{2})/i);
@@ -42,6 +60,7 @@ export function parseBaomoi(html) {
     if (tm == null && ck == null && ban == null) continue;
     r[c] = [tm, ck, ban];
   }
+  if (!r.USD) Object.assign(r, parseChunks(html));
   if (!r.USD) throw new Error("Báo Mới: không đọc được dòng USD");
   return { d: `${dm[3]}-${dm[2].padStart(2, "0")}-${dm[1].padStart(2, "0")}`, t: dm[4].padStart(5, "0"), src: "baomoi", r: order(r) };
 }
@@ -57,7 +76,9 @@ export function parseBidv(j) {
 async function fetchSnap() {
   try {
     const res = await fetch(BAOMOI, { headers: UA }); if (!res.ok) throw new Error("Báo Mới HTTP " + res.status);
-    return parseBaomoi(await res.text());
+    const html = await res.text();
+    try { return parseBaomoi(html); }
+    catch (e) { const k = html.indexOf("USD"); console.warn("Mẫu HTML quanh 'USD':", k < 0 ? "(không thấy)" : html.slice(Math.max(0, k - 300), k + 500).replace(/\s+/g, " ")); throw e; }
   } catch (e) {
     console.warn("⚠", e.message, "→ dùng nguồn dự phòng BIDV");
     const res = await fetch(BIDV, { headers: UA }); if (!res.ok) throw new Error("BIDV HTTP " + res.status);
@@ -72,7 +93,7 @@ async function main() {
   const same = last && last.d === snap.d && last.t === snap.t && JSON.stringify(last.r) === JSON.stringify(snap.r);
   console.log(`Nguồn ${snap.src}: ${snap.d} ${snap.t} · USD Mua CK ${snap.r.USD[1]}`);
   if (same) { console.log("Không có thay đổi."); return; }
-  if (list.some((s) => s.d === snap.d && s.t === snap.t && JSON.stringify(s.r) === JSON.stringify(snap.r))) { console.log("Bảng giá này đã có."); return; }
+  if (list.some((s) => s.d === snap.d && JSON.stringify(s.r) === JSON.stringify(snap.r))) { console.log("Bảng giá này đã có trong ngày."); return; }
   list.push({ d: snap.d, t: snap.t, at: new Date().toISOString().slice(0, 19) + "Z", src: snap.src, r: snap.r });
   const cut = new Date(Date.now() - KEEP_DAYS * 864e5).toISOString().slice(0, 10);
   const kept = list.filter((s) => s.d >= cut).sort((a, b) => (a.d + a.t).localeCompare(b.d + b.t));
