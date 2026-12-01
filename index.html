@@ -2,12 +2,12 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#006b68">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="KHƯT 2">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KHƯT 2 · Phần mềm soạn hợp đồng cầm cố</title>
+<script id="fxdata" type="text/plain">
+{"d":"2026-11-30","t":"14:23","at":"2026-12-01T16:21:00Z","r":{"USD":[25660,25660,26040],"USD(1-2-5)":[24634,null,null],"USD(10-20)":[24634,null,null],"EUR":[27759,27781,28959],"JPY":[157.65,157.93,166.83],"GBP":[33321,33411,34328],"AUD":[16811,16872,17423],"CAD":[17820,17877,18422],"CHF":[30182,30276,31292],"SGD":[19648,19709,20379],"CNY":[null,3810,3956],"HKD":[3231,3241,3364],"KRW":[17.92,18.69,21.06],"THB":[728.7,737.7,789.46],"NZD":[13732,13860,14395],"SEK":[null,2470,2558],"DKK":[null,3711,3842],"NOK":[null,2585,2679],"LAK":[null,0.87,1.21],"MYR":[5861.39,null,6616.35],"TWD":[708.13,null,857.98],"SAR":[null,6770.95,7133.27],"KWD":[null,81387,86610],"AED":[null,6783,7309]}}
+{"d":"2026-12-01","t":"19:43","at":"2026-12-01T16:36:00Z","r":{"USD":[25739,25739,26119],"USD(1-2-5)":[24710,null,null],"USD(10-20)":[24710,null,null],"AED":[null,6803,7331],"AUD":[16863,16924,17473],"CAD":[17875,17932,18478],"CHF":[30217,30311,31327],"CNY":[null,3822,3969],"DKK":[null,3714,3845],"EUR":[27780,27802,28981],"GBP":[33342,33432,34366],"HKD":[3238,3248,3372],"JPY":[157.88,158.16,167.05],"KRW":[18.01,18.78,21.17],"KWD":[null,81612,86845],"LAK":[null,0.88,1.22],"MYR":[5863.79,null,6620.35],"NOK":[null,2599,2692],"NZD":[13728,13855,14391],"SAR":[null,6790.52,7153.19],"SEK":[null,2479,2569],"SGD":[19705,19766,20436],"THB":[729.43,738.44,790.68],"TWD":[711.91,null,862.52]}}
+</script><!--/fxdata-->
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calm, exact, a bank officer's working tool
@@ -22,15 +22,23 @@
  --mint:light-dark(#e2f2ef,#18302d);--warn:light-dark(#b42318,#ff8a80);--warnbg:light-dark(#fdecea,#3a1c1a);--ok:light-dark(#0f7a4a,#6fd9a5)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip;padding-bottom:120px}
-header{background:linear-gradient(160deg,var(--teal),#004f4c);color:#fff;padding:20px max(4vw,16px) 56px}
-.brand{display:flex;align-items:center;gap:12px;max-width:760px;margin:0 auto}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(180px + env(safe-area-inset-bottom))}
+body{background:radial-gradient(ellipse 80% 40% at 50% 0%,#2fd8c64d,transparent 70%),radial-gradient(ellipse 90% 50% at 50% 100%,#22c9b938,transparent 70%),linear-gradient(180deg,#0a5b56 0%,#064441 50%,#03302e 100%) fixed}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle at 14% 18%,#ffffffb0 0 1.4px,transparent 2.6px),radial-gradient(circle at 86% 26%,#ffffff99 0 1.4px,transparent 2.6px),radial-gradient(circle at 72% 9%,#ffe7a0cc 0 2px,transparent 3.5px),radial-gradient(circle at 28% 52%,#ffffff55 0 1px,transparent 2px),radial-gradient(circle at 91% 64%,#ffffff55 0 1px,transparent 2px),radial-gradient(circle at 6% 80%,#9ff5ea88 0 1.4px,transparent 2.6px),repeating-radial-gradient(circle at 50% 112%,transparent 0 46px,#5fe8d814 47px 48px),linear-gradient(#ffffff07 1px,transparent 1px) 0 0/44px 44px,linear-gradient(90deg,#ffffff07 1px,transparent 1px) 0 0/44px 44px}
+body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:42vh;z-index:-1;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 120' preserveAspectRatio='none'%3E%3Cg fill='%2312a59b' fill-opacity='.16'%3E%3Crect x='0' y='76' width='20' height='44'/%3E%3Crect x='21' y='27' width='12' height='93'/%3E%3Crect x='26' y='21' width='2' height='14'/%3E%3Crect x='35' y='84' width='11' height='36'/%3E%3Crect x='47' y='84' width='17' height='36'/%3E%3Crect x='65' y='67' width='13' height='53'/%3E%3Crect x='79' y='89' width='22' height='31'/%3E%3Crect x='102' y='58' width='14' height='62'/%3E%3Crect x='117' y='24' width='19' height='96'/%3E%3Crect x='138' y='21' width='13' height='99'/%3E%3Crect x='153' y='83' width='21' height='37'/%3E%3Crect x='175' y='16' width='11' height='104'/%3E%3Crect x='179' y='2' width='2' height='14'/%3E%3Crect x='190' y='36' width='20' height='84'/%3E%3Crect x='214' y='57' width='21' height='63'/%3E%3Crect x='223' y='49' width='2' height='14'/%3E%3Crect x='237' y='22' width='12' height='98'/%3E%3Crect x='253' y='38' width='20' height='82'/%3E%3Crect x='262' y='31' width='2' height='14'/%3E%3Crect x='274' y='42' width='26' height='78'/%3E%3Crect x='286' y='31' width='2' height='14'/%3E%3Crect x='302' y='42' width='25' height='78'/%3E%3Crect x='313' y='35' width='2' height='14'/%3E%3Crect x='330' y='51' width='20' height='69'/%3E%3Crect x='354' y='84' width='12' height='36'/%3E%3Crect x='370' y='88' width='12' height='32'/%3E%3Crect x='385' y='59' width='24' height='61'/%3E%3C/g%3E%3C/svg%3E") bottom/100% 100% no-repeat;-webkit-mask:linear-gradient(transparent,#000 60%);mask:linear-gradient(transparent,#000 60%)}
+header{background:transparent;color:#fff;padding:26px max(4vw,16px) 58px}
+.brand .motto{margin:6px 0 0;color:var(--gold);font-weight:600;font-size:15px;letter-spacing:.3px;opacity:1}
+.brand .sub{margin:2px 0 0;font-size:13px;opacity:.85}
+.brand .motto::before,.brand .motto::after{content:"";display:inline-block;width:22px;height:1px;background:var(--gold);opacity:.6;vertical-align:middle;margin:0 8px}
+.sum,.fxhero{box-shadow:0 0 0 1px #ffffff24,0 10px 30px #0000003a}
+.reset{color:#cfe7e3!important}
+.brand{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;max-width:760px;margin:0 auto}
 .mark{width:46px;height:46px;border-radius:12px;background:#fff;display:grid;place-items:center;flex:none}
 .mark b{color:var(--teal);font-size:15px;letter-spacing:-.3px}.mark i{display:block;height:3px;width:22px;background:var(--gold);border-radius:2px;margin-top:2px}
-.brand h1{margin:0;font-size:22px;line-height:1.1}.brand p{margin:2px 0 0;font-size:13px;opacity:.85}
+.brand h1{margin:0;font-size:clamp(18px,5.2vw,24px);line-height:1.2;letter-spacing:.6px;text-shadow:0 0 18px #5fe8d866}.brand p{margin:2px 0 0;font-size:13px;opacity:.85}
 main{max-width:760px;margin:-40px auto 0;padding:0 max(3vw,12px)}
-.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--card);padding:5px;border-radius:14px;box-shadow:0 6px 20px #00302e22;position:sticky;top:8px;z-index:5}
-.tabs button{border:0;background:none;color:var(--mute);font:600 14px/1.2 inherit;padding:11px 4px;border-radius:10px;min-height:44px;cursor:pointer}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--card);padding:5px;border-radius:14px;box-shadow:0 6px 20px #00302e22;position:sticky;top:8px;z-index:5}
+.tabs button{border:0;background:none;color:var(--mute);font:600 13px/1.2 inherit;padding:11px 4px;border-radius:10px;min-height:44px;cursor:pointer}
 .tabs button[aria-selected=true]{background:var(--teal);color:#fff}
 .card{background:var(--card);border-radius:16px;padding:18px 16px;margin-top:14px;border:1px solid var(--line)}
 .card h2{margin:0 0 12px;font-size:16px;display:flex;align-items:center;gap:8px;color:var(--teal2)}
@@ -39,6 +47,11 @@ main{max-width:760px;margin:-40px auto 0;padding:0 max(3vw,12px)}
 @media(max-width:560px){.grid{grid-template-columns:minmax(0,1fr)}}
 label{display:block;font-size:13px;font-weight:500;color:var(--mute);margin-bottom:4px}
 input,select{width:100%;font:16px "Be Vietnam Pro",system-ui,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px}
+input[type=date],select{-webkit-appearance:none;appearance:none;display:block;height:46px;line-height:24px;text-align:left;margin:0}
+input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
+input[type=date]::-webkit-datetime-edit{padding:0}
+select{padding-right:36px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%235d7472' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:12px}
+.grid>div{display:flex;flex-direction:column}.grid>div>label:first-child{margin-top:auto}
 input:focus,select:focus,button:focus-visible{outline:2px solid var(--teal2);outline-offset:1px}
 .unit{position:relative}.unit input{padding-right:64px}.unit em{position:absolute;right:12px;top:12px;font-style:normal;color:var(--mute);font-size:14px}
 .hint{font-size:13px;color:var(--mute);margin-top:6px}
@@ -78,30 +91,43 @@ details.more summary{cursor:pointer;color:var(--teal2);font-weight:600;font-size
 .seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 .seg button{flex:1 1 30%;border:1px solid var(--line);background:var(--field);color:var(--ink);border-radius:10px;min-height:44px;font:500 14px inherit;cursor:pointer}
 .seg button[aria-pressed=true]{border-color:var(--teal);background:var(--teal);color:#fff}
-footer{max-width:760px;margin:18px auto 0;padding:0 16px;font-size:12px;color:var(--mute);text-align:center}
+.fxhero{background:linear-gradient(160deg,var(--teal),#004f4c);color:#fff;border:0}
+.fxhero h2{color:#fff}.fxhero h2 span{background:#ffffff26;color:#fff}
+.fxmeta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.fxmeta div{background:#ffffff1f;border-radius:10px;padding:8px 10px;font-size:12px;color:#d4ecea}
+.fxmeta b{display:block;color:#fff;font-size:17px;line-height:1.25}.fxmeta .cnt b{color:var(--gold)}
+.fxname{font-size:14px;color:#d4ecea}
+.fxbig{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.fxbig .big{font-size:clamp(30px,9vw,40px)}
+.dl{font-size:12px;font-weight:600;white-space:nowrap;color:var(--mute)}.up{color:var(--ok)}.dn{color:var(--warn)}
+.fxhero .dl{font-size:14px;color:#d4ecea}.fxhero .up{color:#9ff0c6}.fxhero .dn{color:#ffb4ab}
+.fxsub{display:flex;gap:16px;font-size:13px;color:#d4ecea;margin-top:4px;flex-wrap:wrap}.fxsub b{color:#fff}
+.fxt{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px}
+.fxt th{font-size:12px;font-weight:600;color:var(--mute);text-align:right;padding:8px 6px;border-bottom:1px solid var(--line)}
+.fxt th:first-child,.fxt td:first-child{text-align:left}
+.fxt td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;vertical-align:top}
+.fxt td small{display:block;font-size:11px;color:var(--mute)}
+.fxt .ck{background:var(--mint);font-weight:700}.fxt th.ck{color:var(--teal2)}.fxt .ck .dl{display:block}
+.fxt tr{cursor:pointer}.fxt tr.on td:first-child{box-shadow:inset 3px 0 0 var(--teal2);font-weight:700;color:var(--teal2)}
+.fxlog{display:grid;gap:6px}
+.fxlog>div{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
+.fxlog b{font-variant-numeric:tabular-nums;font-size:16px}.fxlog .r{display:flex;gap:10px;align-items:baseline}
+.mark img{display:block;height:48px;width:auto;max-width:none}.mark.img{width:auto;height:auto;background:none;padding:0}
+.sig{font-size:7px;opacity:.12;margin-top:14px;letter-spacing:1px;user-select:none}
+footer{max-width:760px;margin:18px auto 0;padding:0 16px;font-size:12px;color:#bcd9d5;text-align:center}
 .hide{display:none!important}
-.sheet{position:fixed;inset:0;z-index:20;background:#0009;display:flex;align-items:flex-end;justify-content:center}
-.sheet .box{background:var(--card);width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px #0004;animation:up .2s ease-out}
-@keyframes up{from{transform:translateY(30px);opacity:0}}
-.sheet h3{margin:0 0 4px;font-size:17px;color:var(--teal2)}.sheet .fn{font-size:13px;color:var(--mute);word-break:break-all;margin-bottom:12px}
-.sheet .btn{font:600 15px/1.2 "Be Vietnam Pro",system-ui,sans-serif;width:100%;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
-.sheet .btn.ghost{background:none;color:var(--mute);border:1px solid var(--line)}
-.sheet ol{margin:10px 0 0;padding-left:20px;font-size:13px;color:var(--mute)}
-.inapp{background:#fff4d6;color:#6b4a00;padding:12px max(4vw,16px);font-size:14px;text-align:center;line-height:1.4}
-.inapp b{color:#3d2a00}
 .reset{border:0;background:none;color:var(--mute);font:500 13px inherit;text-decoration:underline;cursor:pointer;min-height:40px}
 @media(prefers-reduced-motion:no-preference){.card{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
 </style>
 </head>
 <body>
-<div class="inapp hide" id="inapp"></div>
-<header><div class="brand"><div class="mark"><div><b>K2</b><i></i></div></div>
-<div><h1>KHƯT 2</h1><p>Soạn hợp đồng cầm cố &amp; phiếu nhập kho</p></div></div></header>
+<header><div class="brand"><div class="mark" id="mark"><img id="logoImg" src="logo-bidv.png" alt="BIDV" hidden><div id="logoK2"><b>K2</b><i></i></div></div>
+<div><h1>KHỐI BÁN LẺ - BIDV HÀ NỘI</h1><p class="motto">Tự hào 70 năm phát triển</p><p class="sub">Công cụ hỗ trợ Soạn thảo Hồ sơ cầm cố</p></div></div></header>
 <main>
 <div class="tabs" role="tablist">
  <button role="tab" id="t-usd" aria-selected="true">Cầm cố USD</button>
  <button role="tab" id="t-vnd" aria-selected="false">Cầm cố VNĐ</button>
  <button role="tab" id="t-calc" aria-selected="false">Tính kỳ hạn</button>
+ <button role="tab" id="t-fx" aria-selected="false">Tỷ giá</button>
 </div>
 
 <form id="loan" autocomplete="off">
@@ -144,7 +170,7 @@ footer{max-width:760px;margin:18px auto 0;padding:0 16px;font-size:12px;color:va
 <section class="card sum"><h2><span>∑</span><b id="sumTitle">Giá trị khoản vay</b></h2>
  <div class="rows">
   <div class="row"><span>Tổng mệnh giá</span><b id="sFace">–</b></div>
-  <div class="usd-only"><label for="fx" style="margin-top:10px">Tỷ giá ngày vay (VND/USD)</label><input id="fx" inputmode="decimal" placeholder="VD: 25.400"></div>
+  <div class="usd-only"><label for="fx" style="margin-top:10px">Tỷ giá ngày vay (VND/USD)</label><input id="fx" inputmode="decimal" placeholder="VD: 25.400"><div class="chips"><button type="button" class="chip" id="useBidv">Lấy tỷ giá BIDV mới nhất (Mua CK)</button></div></div>
   <div class="row usd-only"><span>Giá trị quy đổi</span><b id="sVnd">–</b></div>
   <div class="row usd-only"><span>Giá trị vay tối đa (95%)</span><b class="big" id="sMax">–</b></div>
  </div>
@@ -176,7 +202,27 @@ footer{max-width:760px;margin:18px auto 0;padding:0 16px;font-size:12px;color:va
  <p class="hint">Theo công thức file “Bảng tra cứu kỳ hạn và quy đổi lãi suất”: ngày đáo hạn = ngày giải ngân + số ngày; kỳ hạn áp FTP/lãi suất tra theo Bảng kỳ hạn; kỳ hạn 1 ngày, 2–3 ngày giải ngân thứ Sáu, 2 ngày giải ngân thứ Bảy được tính là Qua đêm. Nếu ngày đáo hạn rơi vào thứ Bảy/Chủ nhật, hợp đồng chuyển sang ngày làm việc kế tiếp (chưa tính ngày lễ).</p>
 </section>
 
-<footer>Công cụ hỗ trợ nội bộ do cán bộ KHƯT 2 tự xây dựng, không phải ứng dụng chính thức của ngân hàng. Dữ liệu chỉ xử lý trên máy của bạn, không lưu và không gửi đi đâu, kể cả khi không có mạng. Ô bỏ trống sẽ hiện “…………” trong file Word.</footer>
+<div id="fxs" class="hide">
+<section class="card fxhero"><h2><span>¤</span>Tỷ giá BIDV · Mua chuyển khoản</h2>
+ <div class="fxmeta"><div>Ngày<b id="fxDay">–</b></div><div>Cập nhật lúc<b id="fxTime">–</b></div><div class="cnt">Lần thay đổi<b id="fxCount">–</b></div></div>
+ <div class="fxname" id="fxName">USD</div>
+ <div class="fxbig"><span class="big" id="fxBig">–</span><span class="dl" id="fxBigD"></span></div>
+ <div class="fxsub"><span>Mua tiền mặt <b id="fxTm">–</b></span><span>Bán <b id="fxBan">–</b></span></div>
+ <div class="chips"><button type="button" class="chip" id="fxUse">Dùng tỷ giá USD Mua CK cho khoản vay</button></div>
+ <div id="fxMsg" class="hint" style="color:#d4ecea"></div>
+</section>
+<section class="card"><h2><span>≡</span>Bảng tỷ giá</h2>
+ <label for="fxDate">Xem ngày</label><select id="fxDate"></select>
+ <table class="fxt"><thead><tr><th>Ngoại tệ</th><th class="ck">Mua CK</th><th>Mua TM</th><th>Bán</th></tr></thead><tbody id="fxRows"></tbody></table>
+ <p class="hint">Chạm vào một dòng để xem diễn biến trong ngày. ▲▼ là mức tăng/giảm Mua CK so với lần cập nhật trước.</p>
+</section>
+<section class="card"><h2><span>↻</span>Diễn biến Mua CK trong ngày · <b id="fxLogCur">USD</b></h2>
+ <div class="fxlog" id="fxLog"></div>
+ <p class="hint">Nguồn: tiện ích tỷ giá BIDV trên Báo Mới (baomoi.com). Tự động kiểm tra 2 tiếng/lần từ 07:00 đến 17:00 hằng ngày và chỉ ghi lại khi BIDV công bố bảng giá mới, nên “Lần thay đổi” là số lần app ghi nhận được trong ngày; nếu BIDV đổi giá nhiều lần trong 2 tiếng thì lần ở giữa có thể không được ghi. Tỷ giá chỉ để tham khảo, đối chiếu lại trên hệ thống trước khi giải ngân.</p>
+</section>
+</div>
+
+<footer>Công cụ hỗ trợ nội bộ do cán bộ KHƯT 2 tự xây dựng, không phải ứng dụng chính thức của ngân hàng. Dữ liệu chỉ xử lý trên máy của bạn, không lưu và không gửi đi đâu. Ô bỏ trống sẽ hiện “…………” trong file Word.<br><b>Mọi góp ý xin vui lòng gửi tới Nguyễn Duy Linh - KHƯT 2 BIDV Hà Nội - 0939151102 - linhnd46</b><div class="sig">hica</div></footer>
 </main>
 
 <div class="bar"><div id="status"></div><div class="in">
@@ -492,86 +538,23 @@ function fields() {
   }
   return f;
 }
-const MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
-const UA = navigator.userAgent || "";
-const isIOS = /iPad|iPhone|iPod/.test(UA) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-const isMobile = isIOS || /Android/i.test(UA);
-const inApp = /Zalo|FBAN|FBAV|FB_IAB|FBIOS|Instagram|Line\/|Messenger|TikTok|musical_ly|KAKAOTALK/i.test(UA);
-const framed = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
-function blobUrl(bytes) { return URL.createObjectURL(new Blob([bytes], { type: MIME })); }
 function plainDownload(name, bytes) {
-  const url = blobUrl(bytes);
-  const a = document.createElement("a"); a.href = url; a.download = name; a.rel = "noopener"; document.body.append(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 120000);
+  const url = URL.createObjectURL(new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" }));
+  const a = document.createElement("a"); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
-function makeFile(name, bytes) { try { return new File([bytes], name, { type: MIME }); } catch (e) { return null; } }
-function canShareFile(name, bytes) {
-  const f = makeFile(name, bytes);
-  try { return !!(f && navigator.canShare && navigator.share && navigator.canShare({ files: [f] })) && f; } catch (e) { return false; }
-}
-// Share sheet: on iPhone gives "Lưu vào Tệp", Zalo, Mail, Word...; must run inside a tap.
-function shareFile(name, bytes) {
-  const f = canShareFile(name, bytes);
-  if (!f) return null;
-  return navigator.share({ files: [f], title: name });
-}
-function closeSheet() { const s = $("saveSheet"); if (s) s.remove(); }
-function showSheet(name, bytes) {
-  closeSheet();
-  const box = el("div", { className: "box", role: "dialog" });
-  box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", "Lưu file");
-  box.append(el("h3", { textContent: "File đã sẵn sàng" }), el("div", { className: "fn", textContent: name }));
-  if (canShareFile(name, bytes)) {
-    const b = el("button", { type: "button", className: "btn pri", textContent: isIOS ? "Lưu vào Tệp / Gửi qua Zalo, Mail…" : "Chia sẻ / Lưu file…" });
-    b.onclick = () => { shareFile(name, bytes).then(() => { closeSheet(); status("Đã lưu/chia sẻ " + name, "okmsg"); })
-      .catch((e) => { if (!(e && e.name === "AbortError")) status("Không mở được bảng chia sẻ – dùng nút Tải xuống.", "alert"); }); };
-    box.append(b);
-  }
-  const d = el("button", { type: "button", className: "btn " + (canShareFile(name, bytes) ? "sec" : "pri"), textContent: "Tải xuống (.docx)" });
-  d.onclick = () => { plainDownload(name, bytes); status("Đã gửi lệnh tải " + name + ". Xem trong mục Tải về / app Tệp.", "okmsg"); };
-  box.append(d);
-  const url = blobUrl(bytes);
-  const o = el("a", { className: "btn sec", href: url, target: "_blank", rel: "noopener", textContent: "Mở file để xem / chia sẻ" });
-  box.append(o);
-  const tips = el("ol");
-  if (inApp) tips.append(el("li", { textContent: "Bạn đang mở trong Zalo/Facebook – các app này chặn tải file. Bấm ••• (góc trên) → “Mở bằng trình duyệt”, rồi làm lại." }));
-  if (isIOS) tips.append(el("li", { textContent: "iPhone: file tải về nằm trong app Tệp (Files) → Tải về; nếu dùng “Lưu vào Tệp” thì chọn thư mục muốn lưu. Mở bằng Word để in/chỉnh." }));
-  else if (isMobile) tips.append(el("li", { textContent: "Android: file nằm trong thư mục Download (Tải xuống)." }));
-  if (tips.children.length) box.append(tips);
-  const c = el("button", { type: "button", className: "btn ghost", textContent: "Đóng" });
-  c.onclick = () => { closeSheet(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
-  box.append(c);
-  const s = el("div", { className: "sheet", id: "saveSheet" });
-  s.onclick = (e) => { if (e.target === s) c.onclick(); };
-  s.append(box); document.body.append(s);
-}
+const framed = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
 async function save(name, bytes) {
-  // 1) Inside Claude while signed in: use Claude's download dialog.
   if (downloads) {
-    try { await downloads.save({ filename: name, data: new Blob([bytes], { type: MIME }) }); status("Đã tạo " + name, "okmsg"); return; }
+    try { await downloads.save({ filename: name, data: new Blob([bytes]) }); status("Đã tạo " + name, "okmsg"); return; }
     catch (e) {
       if (e && e.code === "declined") { status("Đã huỷ tải file.", "alert"); return; }
       if (e && e.code === "rate_limited") { status("Đang có một hộp thoại tải file, thử lại sau giây lát.", "alert"); return; }
     }
-    showSheet(name, bytes); return; // the tap is used up – offer fresh buttons
   }
-  // 2) Phone: open the share sheet straight away (still inside the tap).
-  if (isMobile && !inApp) {
-    const p = shareFile(name, bytes);
-    if (p) {
-      try { await p; status("Đã lưu/chia sẻ " + name, "okmsg"); return; }
-      catch (e) { if (e && e.name === "AbortError") { status("Bạn đã đóng bảng chia sẻ.", ""); } showSheet(name, bytes); return; }
-    }
-  }
-  // 3) Computer / fallback: normal download, plus the sheet on phones or when framed.
-  if (!isMobile && !framed && !inApp) { plainDownload(name, bytes); status("Đã tạo " + name, "okmsg"); return; }
-  if (!inApp) { try { plainDownload(name, bytes); } catch (e) {} }
-  showSheet(name, bytes);
-  status("Đã tạo " + name + ". Nếu chưa thấy file, chọn cách lưu trong bảng.", "okmsg");
+  plainDownload(name, bytes);
+  status(framed ? "Nếu file không tự tải về: hãy đăng nhập Claude rồi mở lại link, hoặc dùng bản offline (file .html) do cán bộ KHƯT 2 gửi." : "Đã tạo " + name, framed ? "alert" : "okmsg");
 }
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
-if (inApp) { const b = $("inapp"); b.classList.remove("hide");
-  b.innerHTML = "Bạn đang mở trong <b>Zalo/Facebook</b> – app này chặn tải file Word. Bấm <b>•••</b> ở góc trên → <b>Mở bằng trình duyệt</b> (Safari/Chrome)."; }
 const tag = () => [strip($("cif").value), strip($("name").value)].filter(Boolean).join("_") || "KH";
 $("genHD").onclick = () => {
   try { const bytes = C.fillDocx(TPL[mode], fields(), rowsOf(assets()));
@@ -587,10 +570,12 @@ $("genPNK").onclick = () => {
 
 // ---------- tabs ----------
 function setTab(t) {
-  ["usd", "vnd", "calc"].forEach((k) => $("t-" + k).setAttribute("aria-selected", k === t));
-  $("loan").classList.toggle("hide", t === "calc"); $("calc").classList.toggle("hide", t !== "calc");
-  document.querySelector(".bar").classList.toggle("hide", t === "calc");
-  if (t !== "calc") { mode = t;
+  ["usd", "vnd", "calc", "fx"].forEach((k) => $("t-" + k).setAttribute("aria-selected", k === t));
+  const tool = t === "calc" || t === "fx";
+  $("loan").classList.toggle("hide", tool); $("calc").classList.toggle("hide", t !== "calc"); $("fxs").classList.toggle("hide", t !== "fx");
+  document.querySelector(".bar").classList.toggle("hide", tool);
+  if (t === "fx") fxRender();
+  else if (t !== "calc") { mode = t;
     document.querySelectorAll(".usd-only").forEach((e) => e.classList.toggle("hide", mode !== "usd"));
     document.querySelectorAll(".vnd-only").forEach((e) => e.classList.toggle("hide", mode !== "vnd"));
     $("sumTitle").textContent = mode === "usd" ? "Giá trị khoản vay" : "Hạn mức thấu chi";
@@ -598,7 +583,82 @@ function setTab(t) {
   else { if (!$("cStart").value) $("cStart").value = $("loanDate").value || today(); calc(); }
   status("");
 }
-$("t-usd").onclick = () => setTab("usd"); $("t-vnd").onclick = () => setTab("vnd"); $("t-calc").onclick = () => setTab("calc");
+$("t-usd").onclick = () => setTab("usd"); $("t-vnd").onclick = () => setTab("vnd"); $("t-calc").onclick = () => setTab("calc"); $("t-fx").onclick = () => setTab("fx");
+
+// ---------- tỷ giá BIDV ----------
+const FXN = { "USD": "Đô la Mỹ", "EUR": "Euro", "JPY": "Yên Nhật", "GBP": "Bảng Anh", "AUD": "Đô la Úc", "CAD": "Đô la Canada", "CHF": "Franc Thụy Sĩ", "SGD": "Đô la Singapore", "CNY": "Nhân dân tệ", "HKD": "Đô la Hồng Kông", "KRW": "Won Hàn Quốc", "THB": "Baht Thái", "NZD": "Đô la New Zealand", "SEK": "Krona Thụy Điển", "DKK": "Krone Đan Mạch", "NOK": "Krone Na Uy", "LAK": "Kíp Lào", "MYR": "Ringgit Malaysia", "TWD": "Đô la Đài Loan", "SAR": "Riyal Ả Rập Xê Út", "KWD": "Dinar Kuwait", "AED": "Dirham UAE", "USD(1-2-5)": "USD mệnh giá 1-2-5", "USD(10-20)": "USD mệnh giá 10-20" };
+const fxF = (v) => typeof v === "number" && isFinite(v) ? v.toLocaleString("vi-VN", { maximumFractionDigits: 2 }) : "–";
+const fxD = (s) => { const p = String(s || "").split("-"); return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : String(s || ""); };
+const fxV = (s, c, i) => { const a = s && s.r && s.r[c]; const v = Array.isArray(a) ? a[i] : null; return typeof v === "number" && isFinite(v) ? v : null; };
+let fxDays = [], fxSel = "", fxCur = "USD";
+const fxOrder = (r) => { const k = Object.keys(r); return k.filter((c) => c === "USD").concat(k.filter((c) => c !== "USD" && c.startsWith("USD")), k.filter((c) => !c.startsWith("USD")).sort()); };
+function fxParse(list) {
+  const by = {};
+  (list || []).forEach((s) => { if (s && /^\d{4}-\d\d-\d\d$/.test(s.d) && s.r && typeof s.r === "object") (by[s.d] = by[s.d] || []).push(s); });
+  return Object.keys(by).sort().reverse().map((d) => ({ d, S: by[d].sort((a, b) => String(a.t).localeCompare(String(b.t))) }));
+}
+function fxSet(days) {
+  if (!days.length) return;
+  fxDays = days; if (!days.some((x) => x.d === fxSel)) fxSel = days[0].d;
+  const sel = $("fxDate"); sel.innerHTML = "";
+  fxDays.forEach((x) => sel.append(el("option", { value: x.d, textContent: fxD(x.d) + " · " + x.S.length + " lần thay đổi" })));
+  sel.onchange = () => { fxSel = sel.value; fxRender(); };
+  if (!$("fxs").classList.contains("hide")) fxRender();
+}
+function fxRemote() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  fetch("rates.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.ok ? r.json() : null).then((j) => {
+    const list = Array.isArray(j) ? j : j && Array.isArray(j.snaps) ? j.snaps : null;
+    if (list) fxSet(fxParse(list));
+  }).catch(() => {});
+}
+function fxLoad() {
+  const emb = [];
+  ($("fxdata") ? $("fxdata").textContent : "").split("\n").forEach((ln) => { ln = ln.trim(); if (ln) try { emb.push(JSON.parse(ln)); } catch (e) {} });
+  fxSet(fxParse(emb)); fxRemote(); setInterval(fxRemote, 15 * 60000);
+}
+(function logo() { const im = $("logoImg"); if (!im) return;
+  const ok = () => { if (im.naturalWidth) { im.hidden = false; $("logoK2").hidden = true; $("mark").classList.add("img"); } };
+  if (im.complete) ok(); else { im.addEventListener("load", ok); im.addEventListener("error", () => im.remove()); } })();
+function fxPrev(di, si) { if (si > 0) return fxDays[di].S[si - 1]; const P = fxDays[di + 1]; return P ? P.S[P.S.length - 1] : null; }
+function fxDl(now, before) {
+  const n = el("span", { className: "dl" });
+  if (now == null || before == null) return n;
+  const d = Math.round((now - before) * 100) / 100;
+  if (!d) { n.textContent = "không đổi"; return n; }
+  n.className = "dl " + (d > 0 ? "up" : "dn"); n.textContent = (d > 0 ? "▲ +" : "▼ ") + fxF(d); return n;
+}
+function fxRender() {
+  const di = fxDays.findIndex((x) => x.d === fxSel), tb = $("fxRows"), log = $("fxLog");
+  tb.innerHTML = ""; log.innerHTML = ""; $("fxUse").disabled = di < 0;
+  if (di < 0) { ["fxDay", "fxTime", "fxCount", "fxBig", "fxTm", "fxBan"].forEach((id) => $(id).textContent = "–"); $("fxBigD").textContent = "";
+    $("fxMsg").textContent = "Chưa có dữ liệu tỷ giá. Tác vụ tự động sẽ cập nhật ở lần chạy tới."; return; }
+  $("fxMsg").textContent = ""; $("fxDate").value = fxSel;
+  const day = fxDays[di], li = day.S.length - 1, last = day.S[li], prev = fxPrev(di, li);
+  if (!last.r[fxCur]) fxCur = last.r.USD ? "USD" : Object.keys(last.r)[0];
+  $("fxDay").textContent = fxD(day.d); $("fxTime").textContent = last.t || "–"; $("fxCount").textContent = day.S.length;
+  $("fxName").textContent = fxCur + (FXN[fxCur] ? " · " + FXN[fxCur] : "");
+  $("fxBig").textContent = fxF(fxV(last, fxCur, 1));
+  const bd = fxDl(fxV(last, fxCur, 1), fxV(prev, fxCur, 1)); $("fxBigD").className = bd.className; $("fxBigD").textContent = bd.textContent;
+  $("fxTm").textContent = fxF(fxV(last, fxCur, 0)); $("fxBan").textContent = fxF(fxV(last, fxCur, 2));
+  fxOrder(last.r).forEach((c) => {
+    const nm = el("td", { textContent: c }); if (FXN[c]) nm.append(el("small", { textContent: FXN[c] }));
+    const ck = el("td", { className: "ck", textContent: fxF(fxV(last, c, 1)) }); ck.append(fxDl(fxV(last, c, 1), fxV(prev, c, 1)));
+    const tr = el("tr", { className: c === fxCur ? "on" : "" }, [nm, ck, el("td", { textContent: fxF(fxV(last, c, 0)) }), el("td", { textContent: fxF(fxV(last, c, 2)) })]);
+    tr.onclick = () => { fxCur = c; fxRender(); window.scrollTo({ top: 0, behavior: "smooth" }); }; tb.append(tr);
+  });
+  $("fxLogCur").textContent = fxCur;
+  day.S.forEach((s, i) => { const v = fxV(s, fxCur, 1);
+    log.append(el("div", {}, [el("span", { textContent: "Lần " + (i + 1) + " · " + (s.t || "") }), el("span", { className: "r" }, [fxDl(v, fxV(fxPrev(di, i), fxCur, 1)), el("b", { textContent: fxF(v) })])])); });
+}
+function fxApply(d) {
+  const x = fxDays.find((y) => y.d === d) || fxDays[0], s = x && x.S[x.S.length - 1], v = fxV(s, "USD", 1);
+  if (v == null) { status("Chưa có tỷ giá USD mua chuyển khoản.", "alert"); return; }
+  $("fx").value = fxF(v); recalc(); status("Đã dùng tỷ giá BIDV Mua CK USD " + fxF(v) + " (ngày " + fxD(x.d) + " lúc " + s.t + ").", "okmsg");
+}
+$("fxUse").onclick = () => { const d = fxSel; setTab("usd"); fxApply(d); };
+$("useBidv").onclick = () => fxApply(fxDays.length ? fxDays[0].d : "");
+fxLoad();
 
 // ---------- calculator ----------
 function calc() {
