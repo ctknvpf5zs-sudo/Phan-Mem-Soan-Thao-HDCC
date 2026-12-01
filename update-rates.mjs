@@ -1,0 +1,82 @@
+// Lấy tỷ giá BIDV (nguồn chính: Báo Mới, dự phòng: BIDV) và ghi thêm vào rates.json
+// khi có bảng giá mới. Chạy: node scripts/update-rates.mjs   (Node 18+)
+import { readFileSync, writeFileSync, existsSync } from "node:fs";
+
+const FILE = new URL("../rates.json", import.meta.url);
+const BAOMOI = "https://baomoi.com/tien-ich-ty-gia-ngoai-te-bidv.epi";
+const BIDV = "https://bidv.com.vn/ServicesBIDV/ExchangeDetailServlet";
+const KEEP_DAYS = 31;
+const UA = { "user-agent": "Mozilla/5.0 (compatible; KHUT2-rates/1.0)", "accept-language": "vi-VN,vi;q=0.9" };
+
+export const toNum = (s) => {
+  s = String(s ?? "").replace(/&nbsp;|\s/g, "").trim();
+  if (!s || s === "-" || s === "–") return null;
+  if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) s = s.replace(/,/g, "");        // 25,739 / 6,790.52
+  else if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) s = s.replace(/\./g, "").replace(",", "."); // 25.739 / 6.790,52
+  else s = s.replace(",", ".");
+  const n = Number(s); return Number.isFinite(n) ? n : null;
+};
+export const normCode = (raw) => {
+  const t = String(raw).replace(/\s+/g, " ").trim();
+  const m = t.match(/^([A-Z]{3})\s*(\(([\d,\s-]+)\))?/); if (!m) return null;
+  return m[3] ? m[1] + "(" + m[3].replace(/[\s]/g, "").replace(/,/g, "-") + ")" : m[1];
+};
+const text = (h) => h.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+export const order = (r) => {
+  const k = Object.keys(r), out = {};
+  [...k.filter((c) => c === "USD"), ...k.filter((c) => c !== "USD" && c.startsWith("USD")), ...k.filter((c) => !c.startsWith("USD")).sort()]
+    .forEach((c) => (out[c] = r[c]));
+  return out;
+};
+
+export function parseBaomoi(html) {
+  const plain = text(html);
+  const dm = plain.match(/Ngày\s*(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})\s*(?:lúc\s*)?(\d{1,2}:\d{2})/i);
+  if (!dm) throw new Error("Báo Mới: không thấy ngày cập nhật");
+  const r = {};
+  for (const tr of html.match(/<tr[\s\S]*?<\/tr>/gi) || []) {
+    const cells = (tr.match(/<t[dh][\s\S]*?<\/t[dh]>/gi) || []).map(text);
+    if (cells.length < 4) continue;
+    const c = normCode(cells[0]); if (!c) continue;
+    const tm = toNum(cells[1]), ck = toNum(cells[2]), ban = toNum(cells[3]) ?? toNum(cells[4]);
+    if (tm == null && ck == null && ban == null) continue;
+    r[c] = [tm, ck, ban];
+  }
+  if (!r.USD) throw new Error("Báo Mới: không đọc được dòng USD");
+  return { d: `${dm[3]}-${dm[2].padStart(2, "0")}-${dm[1].padStart(2, "0")}`, t: dm[4].padStart(5, "0"), src: "baomoi", r: order(r) };
+}
+export function parseBidv(j) {
+  const [dd, mm, yy] = String(j.day_vi || "").split("/");
+  if (!yy || !j.hour || !Array.isArray(j.data)) throw new Error("BIDV: dữ liệu không hợp lệ");
+  const r = {};
+  for (const x of j.data) { const c = normCode(x.currency); if (c) r[c] = [toNum(x.muaTm), toNum(x.muaCk), toNum(x.ban)]; }
+  if (!r.USD) throw new Error("BIDV: không có USD");
+  return { d: `${yy}-${mm.padStart(2, "0")}-${dd.padStart(2, "0")}`, t: String(j.hour).padStart(5, "0"), src: "bidv", r: order(r) };
+}
+
+async function fetchSnap() {
+  try {
+    const res = await fetch(BAOMOI, { headers: UA }); if (!res.ok) throw new Error("Báo Mới HTTP " + res.status);
+    return parseBaomoi(await res.text());
+  } catch (e) {
+    console.warn("⚠", e.message, "→ dùng nguồn dự phòng BIDV");
+    const res = await fetch(BIDV, { headers: UA }); if (!res.ok) throw new Error("BIDV HTTP " + res.status);
+    return parseBidv(await res.json());
+  }
+}
+
+async function main() {
+  const list = existsSync(FILE) ? JSON.parse(readFileSync(FILE, "utf8")) : [];
+  const snap = await fetchSnap();
+  const last = list[list.length - 1];
+  const same = last && last.d === snap.d && last.t === snap.t && JSON.stringify(last.r) === JSON.stringify(snap.r);
+  console.log(`Nguồn ${snap.src}: ${snap.d} ${snap.t} · USD Mua CK ${snap.r.USD[1]}`);
+  if (same) { console.log("Không có thay đổi."); return; }
+  if (list.some((s) => s.d === snap.d && s.t === snap.t && JSON.stringify(s.r) === JSON.stringify(snap.r))) { console.log("Bảng giá này đã có."); return; }
+  list.push({ d: snap.d, t: snap.t, at: new Date().toISOString().slice(0, 19) + "Z", src: snap.src, r: snap.r });
+  const cut = new Date(Date.now() - KEEP_DAYS * 864e5).toISOString().slice(0, 10);
+  const kept = list.filter((s) => s.d >= cut).sort((a, b) => (a.d + a.t).localeCompare(b.d + b.t));
+  writeFileSync(FILE, "[\n" + kept.map((s) => JSON.stringify(s)).join(",\n") + "\n]\n");
+  console.log("Đã ghi lần thay đổi mới. Tổng số bản ghi:", kept.length);
+}
+if (import.meta.url === `file://${process.argv[1]}`) main().catch((e) => { console.error("Lỗi:", e.message); process.exit(1); });
