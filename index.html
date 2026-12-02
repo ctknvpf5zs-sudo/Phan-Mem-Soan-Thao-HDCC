@@ -666,7 +666,7 @@ const FXN = { "USD": "Đô la Mỹ", "EUR": "Euro", "JPY": "Yên Nhật", "GBP":
 const fxF = (v) => typeof v === "number" && isFinite(v) ? v.toLocaleString("vi-VN", { maximumFractionDigits: 2 }) : "–";
 const fxD = (s) => { const p = String(s || "").split("-"); return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : String(s || ""); };
 const fxV = (s, c, i) => { const a = s && s.r && s.r[c]; const v = Array.isArray(a) ? a[i] : null; return typeof v === "number" && isFinite(v) ? v : null; };
-let fxDays = [], fxSel = "", fxCur = "USD";
+let fxDays = [], fxSel = "", fxCur = "USD", fxPicked = false;
 const fxOrder = (r) => { const k = Object.keys(r); return k.filter((c) => c === "USD").concat(k.filter((c) => c !== "USD" && c.startsWith("USD")), k.filter((c) => !c.startsWith("USD")).sort()); };
 function fxParse(list) {
   const by = {};
@@ -675,10 +675,10 @@ function fxParse(list) {
 }
 function fxSet(days) {
   if (!days.length) return;
-  fxDays = days; if (!days.some((x) => x.d === fxSel)) fxSel = days[0].d;
+  fxDays = days; if (!fxPicked || !days.some((x) => x.d === fxSel)) fxSel = days[0].d;
   const sel = $("fxDate"); sel.innerHTML = "";
   fxDays.forEach((x) => sel.append(el("option", { value: x.d, textContent: fxD(x.d) + " · " + x.S.length + " lần thay đổi" })));
-  sel.onchange = () => { fxSel = sel.value; fxRender(); };
+  sel.onchange = () => { fxSel = sel.value; fxPicked = true; fxRender(); };
   if (!$("fxs").classList.contains("hide")) fxRender();
 }
 function fxRemote() {
