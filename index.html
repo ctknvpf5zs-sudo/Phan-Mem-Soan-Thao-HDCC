@@ -114,20 +114,20 @@ details.more summary{cursor:pointer;color:var(--teal2);font-weight:600;font-size
 .fxlog b{font-variant-numeric:tabular-nums;font-size:16px}.fxlog .r{display:flex;gap:10px;align-items:baseline}
 .mark img{display:block;height:48px;width:auto;max-width:none}.mark.img{width:auto;height:auto;background:none;padding:0}
 .sig{font-size:8px;font-weight:600;opacity:.3;margin-top:14px;letter-spacing:1px;user-select:none}
-#splash{position:fixed;inset:0;z-index:100;overflow:hidden;display:grid;place-items:center;background:linear-gradient(100deg,#01625f 0%,#016a66 55%,#02766f 100%);animation:spOut .7s ease-in 4.3s forwards;cursor:pointer}
+#splash{position:fixed;inset:0;z-index:100;overflow:hidden;display:grid;place-items:center;background:linear-gradient(100deg,#01625f 0%,#016a66 55%,#02766f 100%);animation:spOut .7s ease-in 5.6s forwards;cursor:pointer}
 #splash .sp-in{position:relative;z-index:3;display:grid;justify-items:center;gap:clamp(16px,3vh,28px);padding:0 20px;text-align:center}
-#splash .sp-logo{animation:spLogo 1s cubic-bezier(.2,.8,.2,1) 1.1s both}
+#splash .sp-logo{animation:spLogo 1s cubic-bezier(.2,.8,.2,1) 3.2s both}
 #splash .sp-logo img{display:block;width:min(78vw,460px);height:auto}
 #splash .sp-logo b{display:block;font:900 clamp(40px,10vw,80px)/1 "Be Vietnam Pro",system-ui,sans-serif;color:#f2b632;letter-spacing:2px}
-#splash .sp-msg{font:800 clamp(24px,6vw,46px)/1.25 "Be Vietnam Pro",system-ui,sans-serif;text-wrap:balance;max-width:18ch;letter-spacing:.3px;color:#fff;text-shadow:0 2px 10px #0004;animation:spIn .9s cubic-bezier(.2,.8,.2,1) 1.6s both}
+#splash .sp-msg{font:800 clamp(24px,6vw,46px)/1.25 "Be Vietnam Pro",system-ui,sans-serif;text-wrap:balance;max-width:18ch;letter-spacing:.3px;color:#fff;text-shadow:0 2px 10px #0004;animation:spIn .9s cubic-bezier(.2,.8,.2,1) 3.6s both}
 #splash .flake{position:absolute;top:-6vh;z-index:2;color:#fff;pointer-events:none;user-select:none;text-shadow:0 0 6px #fffa;animation:spFall linear infinite}
-#splash .sleigh{position:absolute;z-index:4;top:7%;left:0;width:min(98vw,820px);height:auto;transform:translateX(-110%);animation:spRide 2.8s cubic-bezier(.45,.05,.55,.95) .3s forwards;filter:drop-shadow(0 6px 10px #0006)}
+#splash .sleigh{position:absolute;z-index:4;top:50%;left:50%;width:min(98vw,820px);height:auto;transform:translate(-50%,-50%) translate(-80vw,-40vh) rotate(8deg) scale(1,1);animation:spRide 3.2s cubic-bezier(.4,0,.6,1) .2s forwards;filter:drop-shadow(0 6px 10px #0006)}
 #splash .sp-hint{position:absolute;bottom:18px;z-index:3;font:500 12px/1 system-ui,sans-serif;color:#ffffff88}
 @keyframes spIn{from{opacity:0;transform:translateY(14px) scale(.92)}to{opacity:1;transform:none}}
 @keyframes spLogo{from{opacity:0;transform:scale(.6) rotate(-6deg)}to{opacity:1;transform:none}}
 @keyframes spShine{from{background-position:120% 0}to{background-position:-120% 0}}
 @keyframes spFall{to{transform:translate3d(var(--dx),112vh,0) rotate(360deg)}}
-@keyframes spRide{0%{transform:translate(-110%,40px) rotate(-6deg)}50%{transform:translate(calc(50vw - 50%),-10px) rotate(-2deg)}100%{transform:translate(110vw,-70px) rotate(-8deg)}}
+@keyframes spRide{0%{transform:translate(-50%,-50%) translate(-80vw,-40vh) rotate(8deg) scale(1,1);opacity:1}28%{transform:translate(-50%,-50%) translate(12vw,-36vh) rotate(2deg) scale(1,1);opacity:1}44%{transform:translate(-50%,-50%) translate(34vw,-14vh) rotate(32deg) scale(0.95,0.95);opacity:1}56%{transform:translate(-50%,-50%) translate(18vw,10vh) rotate(-12deg) scale(-0.9,0.9);opacity:1}72%{transform:translate(-50%,-50%) translate(-24vw,6vh) rotate(4deg) scale(-0.8,0.8);opacity:1}85%{transform:translate(-50%,-50%) translate(-14vw,-2vh) rotate(-14deg) scale(0.55,0.55);opacity:1}100%{transform:translate(-50%,-50%) translate(0vw,0vh) rotate(0deg) scale(0.02,0.02);opacity:0}}
 @keyframes spTw{from{opacity:.3}to{opacity:1}}
 @keyframes spOut{to{opacity:0;visibility:hidden}}
 @media(prefers-reduced-motion:reduce){#splash *{animation:none!important}#splash .sleigh,#splash .flake{display:none}#splash{animation:spOut .4s 4.4s forwards}}
@@ -804,7 +804,7 @@ $("cApply").onclick = () => { $("loanDate").value = $("cApply").dataset.s; $("da
   for (let i = 0; i < 46; i++) { const sz = 8 + Math.random() * 18, d = 3.2 + Math.random() * 3.5;
     h += '<span class="flake" style="left:' + (Math.random() * 100).toFixed(1) + '%;font-size:' + sz.toFixed(0) + 'px;opacity:' + (0.45 + Math.random() * 0.55).toFixed(2) + ';--dx:' + (Math.random() * 80 - 40).toFixed(0) + 'px;animation-duration:' + d.toFixed(2) + 's;animation-delay:-' + (Math.random() * d).toFixed(2) + 's">' + ch[i % 4] + '</span>'; }
   sp.insertAdjacentHTML("afterbegin", h);
-  sp.addEventListener("click", end); setTimeout(end, 5000); })();
+  sp.addEventListener("click", end); setTimeout(end, 6300); })();
 // ---------- Mở tài khoản thanh toán (BM01A) ----------
 const MT = { front: null, back: null, qr: null, mode: "photo", side: "front", stream: null, live: 0, src: null, view: null };
 const CARD_W = 1012, CARD_H = 638; // tỷ lệ thẻ ID-1 (85,6 × 54 mm)
