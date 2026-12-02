@@ -133,9 +133,14 @@ details.more summary{cursor:pointer;color:var(--teal2);font-weight:600;font-size
 @keyframes spOut{to{opacity:0;visibility:hidden}}
 @media(prefers-reduced-motion:reduce){#splash *{animation:none!important}#splash .sleigh,#splash .flake{display:none}#splash{animation:spOut .4s 4.4s forwards}}
 #xSnow{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none}
-#xSleigh{position:fixed;top:0;left:0;z-index:40;width:340px;height:auto;opacity:0;pointer-events:none;will-change:transform;filter:drop-shadow(0 6px 10px #0005)}
+#xSleigh{position:fixed;top:0;left:0;z-index:-1;width:360px;height:auto;opacity:0;pointer-events:none;will-change:transform;filter:drop-shadow(0 6px 10px #0005)}
 #xSleigh .lg{transform-box:fill-box;transform-origin:50% 0;animation:spLeg .48s ease-in-out infinite alternate}
-@media print{#xSnow,#xSleigh{display:none!important}}
+#xTree{position:fixed;left:max(6px,1vw);bottom:0;z-index:-1;width:auto;pointer-events:none;filter:drop-shadow(0 10px 18px #0006)}
+#xTree .xl{animation:spTw 1.1s ease-in-out infinite alternate}#xTree .xo{animation:spTw 2.2s ease-in-out infinite alternate}
+#xTree .xs{transform-box:fill-box;transform-origin:50% 50%;filter:drop-shadow(0 0 10px #ffd54a);animation:xStar 2.4s ease-in-out infinite alternate}
+@keyframes xStar{from{transform:scale(.92)}to{transform:scale(1.08)}}
+body.xmas::after{clip-path:inset(0 0 0 min(34vw,420px))}
+@media print{#xSnow,#xSleigh,#xTree{display:none!important}}
 .tabs{grid-template-columns:repeat(5,minmax(0,1fr))}.tabs button{font-size:12px;padding:10px 2px}
 .slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .slot{aspect-ratio:1.586;border:1.5px dashed var(--teal2);border-radius:12px;background:var(--field);display:grid;place-items:center;overflow:hidden;color:var(--mute);font:500 13px inherit;padding:0;text-align:center}
@@ -866,6 +871,44 @@ function buildSleigh() {
   const mq = (q) => window.matchMedia && matchMedia(q).matches;
   // Chỉ tắt trên điện thoại / máy tính bảng (màn hình cảm ứng, không có chuột)
   if (!mq("(any-pointer: fine)") && innerWidth < 900) return;
+  // Cây thông cao ở góc trái, dưới gốc có quà (nằm sau nội dung)
+  const tree = (() => { const C = 160, R = (a, b) => a + Math.random() * (b - a); let g = "";
+    const T = [[52, 128, 40], [100, 190, 60], [152, 254, 80], [210, 322, 100], [272, 392, 120], [336, 462, 140], [400, 532, 158]];
+    T.forEach(([t, b, w], i) => { const n = 4 + Math.min(3, i), seg = 2 * w / n, m = t + (b - t) * 0.55;
+      let d = "M" + C + " " + t + "Q" + (C - w * 0.45) + " " + m + " " + (C - w) + " " + b;
+      for (let k = 0; k < n; k++) { const x = C - w + k * seg; d += "Q" + (x + seg / 2) + " " + (b + 13) + " " + (x + seg) + " " + b; }
+      d += "Q" + (C + w * 0.45) + " " + m + " " + C + " " + t + "Z";
+      g += '<path d="' + d + '" fill="' + (i % 2 ? "#127a40" : "#0f6c38") + '"/>';
+      g += '<path d="M' + C + " " + t + "Q" + (C - w * 0.45) + " " + m + " " + (C - w) + " " + b + "Q" + (C - w / 2) + " " + (b + 10) + " " + C + " " + (b + 6) + 'Z" fill="#0a5a2e" opacity=".55"/>';
+      let sd = "M" + (C - w + 4) + " " + (b - 2); for (let k = 0; k < n; k++) { const x = C - w + k * seg; sd += "Q" + (x + seg / 2) + " " + (b + 9) + " " + Math.min(C + w - 4, x + seg) + " " + (b - 2); }
+      g += '<path d="' + sd + '" stroke="#ffffff" stroke-opacity=".75" stroke-width="3.2" fill="none" stroke-linecap="round"/>';
+      const col = ["#e53935", "#f5c542", "#3d8bfd", "#ffffff", "#ff7ac6"];
+      for (let k = 0; k < 3 + i; k++) { const yy = R(t + (b - t) * 0.35, b - 6), half = w * (yy - t) / (b - t) * 0.82, xx = R(C - half, C + half);
+        g += '<circle class="xo" cx="' + xx.toFixed(1) + '" cy="' + yy.toFixed(1) + '" r="' + R(4, 7).toFixed(1) + '" fill="' + col[k % 5] + '" style="animation-delay:-' + R(0, 2).toFixed(2) + 's"/>'; }
+      for (let k = 0; k < 6 + i * 2; k++) { const yy = R(t + 8, b - 4), half = w * (yy - t) / (b - t) * 0.9, xx = R(C - half, C + half);
+        g += '<circle class="xl" cx="' + xx.toFixed(1) + '" cy="' + yy.toFixed(1) + '" r="2.2" fill="' + ["#fff6b0", "#ffd36b", "#bff7ff"][k % 3] + '" style="animation-delay:-' + R(0, 1.6).toFixed(2) + 's"/>'; }
+    });
+    g = '<rect x="146" y="520" width="28" height="50" rx="3" fill="#5b3a1e"/>' + g;
+    g += '<g class="xs"><path d="M160 14l9.4 19 21 3-15.2 14.8 3.6 21L160 62l-18.8 9.8 3.6-21L129.6 36l21-3z" fill="#ffd54a" stroke="#fff3b0" stroke-width="2"/></g>';
+    g += '<ellipse cx="160" cy="596" rx="170" ry="16" fill="#ffffff" opacity=".85"/>';
+    const box = (x, w, h, c, rb, lid) => { const y = 598 - h;
+      return '<g><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="3" fill="' + c + '"/>' +
+        '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="3" fill="#000" opacity=".12" style="clip-path:inset(0 0 0 55%)"/>' +
+        '<rect x="' + (x - 3) + '" y="' + (y - 2) + '" width="' + (w + 6) + '" height="' + lid + '" rx="2.5" fill="' + c + '"/><rect x="' + (x - 3) + '" y="' + (y - 2) + '" width="' + (w + 6) + '" height="' + lid + '" rx="2.5" fill="#fff" opacity=".14"/>' +
+        '<rect x="' + (x + w / 2 - 4) + '" y="' + (y - 2) + '" width="8" height="' + (h + 2) + '" fill="' + rb + '"/>' +
+        '<rect x="' + x + '" y="' + (y + h * 0.5 - 3) + '" width="' + w + '" height="6" fill="' + rb + '" opacity=".9"/>' +
+        '<ellipse cx="' + (x + w / 2 - 8) + '" cy="' + (y - 7) + '" rx="9" ry="5.5" transform="rotate(-20 ' + (x + w / 2 - 8) + " " + (y - 7) + ')" fill="none" stroke="' + rb + '" stroke-width="4"/>' +
+        '<ellipse cx="' + (x + w / 2 + 8) + '" cy="' + (y - 7) + '" rx="9" ry="5.5" transform="rotate(20 ' + (x + w / 2 + 8) + " " + (y - 7) + ')" fill="none" stroke="' + rb + '" stroke-width="4"/>' +
+        '<circle cx="' + (x + w / 2) + '" cy="' + (y - 4) + '" r="4" fill="' + rb + '"/></g>'; };
+    g += box(6, 62, 54, "#d32f2f", "#f5c542", 12) + box(212, 70, 62, "#1e6fd9", "#ffffff", 13) + box(64, 50, 74, "#f5c542", "#c62828", 12) +
+      box(272, 44, 40, "#8e44ad", "#f5c542", 10) + box(150, 64, 46, "#2e9b57", "#e53935", 11) + box(112, 42, 34, "#ffffff", "#d32f2f", 9) + box(30, 38, 30, "#ff7ac6", "#ffffff", 8);
+    return g; })();
+  const tv = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  tv.id = "xTree"; tv.setAttribute("viewBox", "0 0 320 616"); tv.setAttribute("aria-hidden", "true"); tv.innerHTML = tree;
+  document.body.insertBefore(tv, document.body.firstChild); document.body.classList.add("xmas");
+  const bar = document.querySelector(".bar");
+  const place = () => { const bh = bar && getComputedStyle(bar).display !== "none" ? bar.getBoundingClientRect().height : 0; tv.style.bottom = bh + 4 + "px"; tv.style.height = "min(84vh, calc(100vh - " + (bh + 24) + "px))"; };
+  place(); addEventListener("resize", place); if (bar && window.ResizeObserver) new ResizeObserver(place).observe(bar);
   // Tuyết rơi chậm, nằm dưới nội dung nên không che các ô nhập liệu
   const cv = document.createElement("canvas"); cv.id = "xSnow"; cv.setAttribute("aria-hidden", "true");
   document.body.insertBefore(cv, document.body.firstChild);
@@ -884,13 +927,13 @@ function buildSleigh() {
       ctx.globalAlpha = p.o; ctx.beginPath(); ctx.arc(x, p.y, p.r, 0, 6.2832); ctx.fillStyle = "#fff"; ctx.fill(); }
     requestAnimationFrame(snow); };
   requestAnimationFrame(snow);
-  // Ông già Noel chạy ngang màn hình, 5 phút một lần
+  // Ông già Noel chạy ngang màn hình (sau các ô nhập liệu), 30 giây một lần
   const sv = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   sv.id = "xSleigh"; sv.setAttribute("viewBox", "-84 -70 470 126"); sv.setAttribute("aria-hidden", "true");
   sv.innerHTML = buildSleigh(); document.body.appendChild(sv);
   let busy = false;
   const ride = () => { if (busy || document.hidden) return; busy = true;
-    const D = 11000, T0 = performance.now(), y0 = 0.08 + Math.random() * 0.14, amp = 0.03 + Math.random() * 0.03;
+    const D = 11000, T0 = performance.now(), y0 = 0.1 + Math.random() * 0.3, amp = 0.03 + Math.random() * 0.03;
     const step = (now) => { const r = (now - T0) / D;
       if (r >= 1) { sv.style.opacity = 0; busy = false; return; }
       const w = sv.clientWidth, h2 = sv.clientHeight, x = -w + r * (innerWidth + 2 * w);
@@ -899,7 +942,7 @@ function buildSleigh() {
       sv.style.opacity = 1; sv.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px) rotate(" + ang.toFixed(2) + "deg)";
       requestAnimationFrame(step); };
     requestAnimationFrame(step); };
-  setInterval(ride, 5 * 60 * 1000);
+  setTimeout(ride, 7000); setInterval(ride, 30 * 1000);
 })();
 // ---------- Mở tài khoản thanh toán (BM01A) ----------
 const MT = { front: null, back: null, qr: null, mode: "photo", side: "front", stream: null, live: 0, src: null, view: null };
