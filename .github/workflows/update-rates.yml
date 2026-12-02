@@ -3,7 +3,7 @@ name: Cập nhật tỷ giá BIDV
 on:
   schedule:
     # Giờ UTC. 00,02,04,06,08,10 UTC = 7h, 9h, 11h, 13h, 15h, 17h giờ Việt Nam
-    - cron: "5 0-10/2 * * *"
+    - cron: "17 0-10/2 * * *"
   workflow_dispatch: {}   # cho phép bấm chạy tay trong tab Actions
 
 permissions:
