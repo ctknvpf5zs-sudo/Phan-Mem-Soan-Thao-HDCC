@@ -907,7 +907,11 @@ function buildSleigh() {
   tv.id = "xTree"; tv.setAttribute("viewBox", "0 0 320 616"); tv.setAttribute("aria-hidden", "true"); tv.innerHTML = tree;
   document.body.insertBefore(tv, document.body.firstChild); document.body.classList.add("xmas");
   const bar = document.querySelector(".bar");
-  const place = () => { const bh = bar && getComputedStyle(bar).display !== "none" ? bar.getBoundingClientRect().height : 0; tv.style.bottom = bh + 4 + "px"; tv.style.height = "min(84vh, calc(100vh - " + (bh + 24) + "px))"; };
+  const place = () => { const bh = bar && getComputedStyle(bar).display !== "none" ? bar.getBoundingClientRect().height : 0; tv.style.bottom = bh + 4 + "px";
+    // Co cây vừa khoảng trống bên trái khung nhập liệu để luôn nhìn thấy được
+    const box = document.querySelector("main"), free = box ? box.getBoundingClientRect().left + parseFloat(getComputedStyle(box).paddingLeft || 0) - 8 : 400;
+    const hFit = Math.max(150, free) * 616 / 320 * 1.08, hMax = Math.min(innerHeight * 0.84, innerHeight - bh - 24);
+    tv.style.height = Math.max(160, Math.min(hMax, hFit)).toFixed(0) + "px"; };
   place(); addEventListener("resize", place); if (bar && window.ResizeObserver) new ResizeObserver(place).observe(bar);
   // Tuyết rơi chậm, nằm dưới nội dung nên không che các ô nhập liệu
   const cv = document.createElement("canvas"); cv.id = "xSnow"; cv.setAttribute("aria-hidden", "true");
