@@ -132,6 +132,10 @@ details.more summary{cursor:pointer;color:var(--teal2);font-weight:600;font-size
 @keyframes spTw{from{opacity:.3}to{opacity:1}}
 @keyframes spOut{to{opacity:0;visibility:hidden}}
 @media(prefers-reduced-motion:reduce){#splash *{animation:none!important}#splash .sleigh,#splash .flake{display:none}#splash{animation:spOut .4s 4.4s forwards}}
+#xSnow{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none}
+#xSleigh{position:fixed;top:0;left:0;z-index:40;width:340px;height:auto;opacity:0;pointer-events:none;will-change:transform;filter:drop-shadow(0 6px 10px #0005)}
+#xSleigh .lg{transform-box:fill-box;transform-origin:50% 0;animation:spLeg .48s ease-in-out infinite alternate}
+@media print{#xSnow,#xSleigh{display:none!important}}
 .tabs{grid-template-columns:repeat(5,minmax(0,1fr))}.tabs button{font-size:12px;padding:10px 2px}
 .slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .slot{aspect-ratio:1.586;border:1.5px dashed var(--teal2);border-radius:12px;background:var(--field);display:grid;place-items:center;overflow:hidden;color:var(--mute);font:500 13px inherit;padding:0;text-align:center}
@@ -806,8 +810,7 @@ $("cApply").onclick = () => { $("loanDate").value = $("cApply").dataset.s; $("da
     h += '<span class="flake" style="left:' + (Math.random() * 100).toFixed(1) + '%;font-size:' + sz.toFixed(0) + 'px;opacity:' + (0.45 + Math.random() * 0.55).toFixed(2) + ';--dx:' + (Math.random() * 80 - 40).toFixed(0) + 'px;animation-duration:' + d.toFixed(2) + 's;animation-delay:-' + (Math.random() * d).toFixed(2) + 's">' + ch[i % 4] + '</span>'; }
   sp.insertAdjacentHTML("afterbegin", h);
   sp.addEventListener("click", end); setTimeout(end, 5000); })();
-(function sleighRide() { const sv = $("slg"); if (!sv) return;
-  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) { sv.remove(); return; }
+function buildSleigh() {
   const leg = (x, y, d, far) => '<g transform="translate(' + x + ' ' + y + ')"><g class="lg" style="animation-delay:' + d + 's"><path d="M-3.6 0C-4 9-3 18-2.4 27L2.4 27C3 18 4 9 3.6 0Z" fill="' + (far ? "#5e3b1c" : "#7a4b24") + '"/><rect x="-3" y="26" width="6.4" height="4.6" rx="1.4" fill="#2b1b0e"/></g></g>';
   const deer = (x, y, sc, ph, far, lead) => { const b = far ? "#6d4422" : "#8b5a2b", l = far ? "#a07a52" : "#c9a073";
     return '<g transform="translate(' + x + ' ' + y + ') scale(' + sc + ')">' +
@@ -838,7 +841,10 @@ $("cApply").onclick = () => { $("loanDate").value = $("cApply").dataset.s; $("da
     '<path d="M-78 4C-82-10-74-22-64-20L-44-14C-34 4-12 8 22 8H42C54 8 60 16 56 26C52 34 44 36 30 36H-60C-70 36-76 22-78 4Z" fill="#b3121f"/>' +
     '<path d="M-74 6C-70 22-62 30-50 30H40" stroke="#f5c542" stroke-width="2.6" fill="none"/><path d="M-60 18c6-6 14-6 18 0" stroke="#f5c542" stroke-width="2" fill="none"/>' +
     '<path d="M-70 46H50C64 46 70 36 62 28" stroke="#d4a537" stroke-width="3.6" fill="none" stroke-linecap="round"/><path d="M-50 36v10M20 36v10" stroke="#d4a537" stroke-width="3"/></g>';
-  sv.innerHTML = h;
+  return h; }
+(function sleighRide() { const sv = $("slg"); if (!sv) return;
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) { sv.remove(); return; }
+  sv.innerHTML = buildSleigh();
   const P = [[-0.5, 0.2], [0.1, 0.15], [0.6, 0.14], [1.0, 0.11], [1.5, 0.07]];
   const cr = (p0, p1, p2, p3, t) => { const t2 = t * t, t3 = t2 * t; return 0.5 * (2 * p1 + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3); };
   const at = (u) => { const n = P.length - 1, f = Math.min(u * n, n - 1e-6), i = Math.floor(f), t = f - i;
@@ -855,6 +861,45 @@ $("cApply").onclick = () => { $("loanDate").value = $("cApply").dataset.s; $("da
     sv.style.transform = "translate(" + (x * W - w / 2).toFixed(1) + "px," + (y * H - h2 / 2).toFixed(1) + "px) rotate(" + ang.toFixed(2) + "deg) scale(" + (sx * s).toFixed(3) + "," + s.toFixed(3) + ")";
     requestAnimationFrame(step); };
   requestAnimationFrame(step); })();
+// ---------- Hiệu ứng Giáng sinh trên màn hình máy tính: tuyết rơi + ông già Noel 5 phút/lần ----------
+(function xmasDesktop() {
+  const mq = (q) => window.matchMedia && matchMedia(q).matches;
+  if (!mq("(min-width: 1024px) and (hover: hover) and (pointer: fine)") || mq("(prefers-reduced-motion: reduce)")) return;
+  // Tuyết rơi chậm, nằm dưới nội dung nên không che các ô nhập liệu
+  const cv = document.createElement("canvas"); cv.id = "xSnow"; cv.setAttribute("aria-hidden", "true");
+  document.body.insertBefore(cv, document.body.firstChild);
+  const ctx = cv.getContext("2d"); let W = 0, H = 0, dpr = 1, fl = [];
+  const mk = (top) => ({ x: Math.random() * W, y: top ? -10 - Math.random() * 40 : Math.random() * H, r: 0.8 + Math.random() * 2.6,
+    v: 12 + Math.random() * 22, ph: Math.random() * 6.28, sw: 6 + Math.random() * 14, f: 0.2 + Math.random() * 0.5, o: 0.35 + Math.random() * 0.5 });
+  const size = () => { dpr = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.round(Math.min(160, W * H / 11000)); while (fl.length < n) fl.push(mk(false)); fl.length = n; };
+  size(); addEventListener("resize", size);
+  let last = performance.now();
+  const snow = (now) => { const dt = Math.min(0.1, (now - last) / 1000); last = now; ctx.clearRect(0, 0, W, H);
+    for (const p of fl) { p.y += p.v * dt; p.ph += p.f * dt;
+      if (p.y > H + 6) Object.assign(p, mk(true));
+      const x = p.x + Math.sin(p.ph) * p.sw;
+      ctx.globalAlpha = p.o; ctx.beginPath(); ctx.arc(x, p.y, p.r, 0, 6.2832); ctx.fillStyle = "#fff"; ctx.fill(); }
+    requestAnimationFrame(snow); };
+  requestAnimationFrame(snow);
+  // Ông già Noel chạy ngang màn hình, 5 phút một lần
+  const sv = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  sv.id = "xSleigh"; sv.setAttribute("viewBox", "-84 -70 470 126"); sv.setAttribute("aria-hidden", "true");
+  sv.innerHTML = buildSleigh(); document.body.appendChild(sv);
+  let busy = false;
+  const ride = () => { if (busy || document.hidden) return; busy = true;
+    const D = 11000, T0 = performance.now(), y0 = 0.08 + Math.random() * 0.14, amp = 0.03 + Math.random() * 0.03;
+    const step = (now) => { const r = (now - T0) / D;
+      if (r >= 1) { sv.style.opacity = 0; busy = false; return; }
+      const w = sv.clientWidth, h2 = sv.clientHeight, x = -w + r * (innerWidth + 2 * w);
+      const y = (y0 + amp * Math.sin(r * 6.2832 * 1.5)) * innerHeight - h2 / 2;
+      const ang = -Math.cos(r * 6.2832 * 1.5) * 4;
+      sv.style.opacity = 1; sv.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px) rotate(" + ang.toFixed(2) + "deg)";
+      requestAnimationFrame(step); };
+    requestAnimationFrame(step); };
+  setInterval(ride, 5 * 60 * 1000);
+})();
 // ---------- Mở tài khoản thanh toán (BM01A) ----------
 const MT = { front: null, back: null, qr: null, mode: "photo", side: "front", stream: null, live: 0, src: null, view: null };
 const CARD_W = 1012, CARD_H = 638; // tỷ lệ thẻ ID-1 (85,6 × 54 mm)
