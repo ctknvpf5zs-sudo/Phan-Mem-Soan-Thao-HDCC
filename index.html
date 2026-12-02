@@ -1188,5 +1188,18 @@ let tries = 0;
 })();
 }
 </script>
+<script>
+/* Đếm lượt truy cập (chỉ trên link GitHub). Chỉ gửi số đếm, không gửi dữ liệu nhập. */
+(function () {
+  if (!/\.github\.io$/.test(location.hostname)) return;
+  var NS = "khut2-bidv-hn-hdcc";
+  function hit(k) { try { fetch("https://abacus.jasoncameron.dev/hit/" + NS + "/" + k, { mode: "cors", keepalive: true }).catch(function () {}); } catch (e) {} }
+  hit("mo");
+  try { if (!localStorage.getItem("k2_dem")) { localStorage.setItem("k2_dem", "1"); hit("thiet-bi"); } } catch (e) {}
+  [["genHD", "hd"], ["genPNK", "pnk"], ["genMTK", "tktt"]].forEach(function (x) {
+    var b = document.getElementById(x[0]); if (b) b.addEventListener("click", function () { hit(x[1]); });
+  });
+})();
+</script>
 </body>
 </html>
