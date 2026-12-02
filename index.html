@@ -113,6 +113,17 @@ details.more summary{cursor:pointer;color:var(--teal2);font-weight:600;font-size
 .fxlog b{font-variant-numeric:tabular-nums;font-size:16px}.fxlog .r{display:flex;gap:10px;align-items:baseline}
 .mark img{display:block;height:48px;width:auto;max-width:none}.mark.img{width:auto;height:auto;background:none;padding:0}
 .sig{font-size:8px;font-weight:600;opacity:.3;margin-top:14px;letter-spacing:1px;user-select:none}
+#splash{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:radial-gradient(ellipse 70% 50% at 50% 50%,#0d6e67 0%,#063f3c 60%,#022725 100%);animation:spOut .6s ease-in 2.5s forwards;cursor:pointer}
+#splash span{font:800 clamp(34px,9vw,68px)/1.2 "Be Vietnam Pro",system-ui,sans-serif;text-align:center;text-wrap:balance;max-width:14ch;padding:0 20px;letter-spacing:.5px;
+ background:linear-gradient(100deg,#f5b70f 0%,#ffe9a6 40%,#fffbe8 50%,#ffe9a6 60%,#f5b70f 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+ filter:drop-shadow(0 0 18px #ffd36a88);animation:spIn .9s cubic-bezier(.2,.8,.2,1) both,spShine 1.6s ease-in-out .5s 2 both,spGlow 1.2s ease-in-out .4s 2 alternate}
+#splash::after{content:"";position:absolute;width:min(70vw,520px);height:min(70vw,520px);border-radius:50%;background:radial-gradient(circle,#ffe7a055 0%,transparent 65%);animation:spFlare 1.4s ease-out .2s both;pointer-events:none}
+@keyframes spIn{from{opacity:0;transform:scale(.82);letter-spacing:6px}to{opacity:1;transform:none}}
+@keyframes spShine{from{background-position:120% 0}to{background-position:-120% 0}}
+@keyframes spGlow{from{filter:drop-shadow(0 0 10px #ffd36a66)}to{filter:drop-shadow(0 0 30px #ffe7a0cc)}}
+@keyframes spFlare{0%{opacity:0;transform:scale(.3)}35%{opacity:1}100%{opacity:0;transform:scale(1.6)}}
+@keyframes spOut{to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){#splash span,#splash::after{animation:none}#splash{animation:spOut .4s 2.4s forwards}}
 .tabs{grid-template-columns:repeat(5,minmax(0,1fr))}.tabs button{font-size:12px;padding:10px 2px}
 .slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .slot{aspect-ratio:1.586;border:1.5px dashed var(--teal2);border-radius:12px;background:var(--field);display:grid;place-items:center;overflow:hidden;color:var(--mute);font:500 13px inherit;padding:0;text-align:center}
@@ -143,6 +154,7 @@ footer{max-width:760px;margin:18px auto 0;padding:0 16px;font-size:12px;color:#b
 </style>
 </head>
 <body>
+<div id="splash" role="status" aria-label="Chúc ngày mới tốt lành"><span>Chúc ngày mới tốt lành</span></div>
 <header><div class="brand"><div class="mark" id="mark"><img id="logoImg" src="logo-bidv.png" alt="BIDV" hidden><div id="logoK2"><b>K2</b><i></i></div></div>
 <div><h1>KHỐI BÁN LẺ - BIDV HÀ NỘI</h1><p class="motto">Tự hào 70 năm phát triển</p><p class="sub">Công cụ hỗ trợ Soạn thảo Hồ sơ cầm cố</p></div></div></header>
 <main>
@@ -268,7 +280,7 @@ footer{max-width:760px;margin:18px auto 0;padding:0 16px;font-size:12px;color:#b
   <div><label for="mtType">Loại giấy tờ</label><select id="mtType"><option value="cccd">Thẻ CCCD</option><option value="cc">Thẻ Căn cước</option></select></div>
   <div><label for="mtId">Số CCCD / Căn cước</label><input id="mtId" inputmode="numeric" maxlength="12"></div>
   <div><label for="mtIssue">Ngày cấp</label><input id="mtIssue" type="date"></div>
-  <div><label for="mtExp">Ngày hết hạn</label><input id="mtExp" placeholder="dd/mm/yyyy"><div class="hint" id="mtExpHint"></div></div>
+  <div><label for="mtExp">Ngày hết hạn</label><input id="mtExp" placeholder="dd/mm/yyyy"><label class="tick" style="margin-top:8px"><input type="checkbox" id="mtNoLim"> Không thời hạn</label><div class="hint" id="mtExpHint"></div></div>
   <div class="full"><label for="mtPlace">Nơi cấp</label><input id="mtPlace" list="mtPlaces"><datalist id="mtPlaces"><option value="Bộ Công an"><option value="Cục Cảnh sát QLHC về TTXH"><option value="Cục Cảnh sát ĐKQL cư trú và DLQG về dân cư"></datalist>
    <div class="chips"><button type="button" class="chip" id="mtExpAuto">Tự tính lại ngày hết hạn &amp; nơi cấp</button></div></div>
   <div class="full"><label for="mtAddr">Địa chỉ thường trú</label><input id="mtAddr"></div>
@@ -760,6 +772,8 @@ document.querySelectorAll("#cMode button").forEach((b) => b.onclick = () => {
 ["cStart", "cDays", "cMonths", "cEnd"].forEach((id) => $(id).addEventListener("input", calc));
 $("cApply").onclick = () => { $("loanDate").value = $("cApply").dataset.s; $("days").value = $("cApply").dataset.n; setTab(mode); status("Đã áp dụng thời hạn " + $("days").value + " ngày.", "okmsg"); };
 
+(function splash() { const sp = $("splash"); if (!sp) return; const end = () => sp.remove();
+  sp.addEventListener("click", end); setTimeout(end, 3200); })();
 // ---------- Mở tài khoản thanh toán (BM01A) ----------
 const MT = { front: null, back: null, qr: null, mode: "photo", side: "front", stream: null, live: 0, src: null, view: null };
 const CARD_W = 1012, CARD_H = 638; // tỷ lệ thẻ ID-1 (85,6 × 54 mm)
@@ -790,7 +804,8 @@ function mtAuto() {
   const s = mtSuggest($("mtIssue").value);
   if (s && plc.dataset.user !== "1") plc.value = s.place;
   if (s && typ.dataset.user !== "1") typ.value = s.type;
-  $("mtExpHint").textContent = exp.dataset.user === "1" ? "Đã sửa tay" : exp.value ? "Tự tính theo ngày sinh và ngày cấp" : "";
+  const nl = exp.value === "Không thời hạn"; $("mtNoLim").checked = nl; exp.readOnly = nl;
+  $("mtExpHint").textContent = exp.dataset.user === "1" ? (nl ? "" : "Đã sửa tay") : exp.value ? "Tự tính theo ngày sinh và ngày cấp" : "";
 }
 function mtApplyQR(q) {
   if (q.name) $("mtName").value = q.name;
@@ -1119,6 +1134,10 @@ $("camZoom").oninput = () => { const f = mtFrameRect(); mtZoomTo(MT.view.base * 
 window.addEventListener("resize", () => { if (MT.view) mtFit(); });
 ["mtDob", "mtIssue"].forEach((id) => $(id).addEventListener("input", mtAuto));
 [["mtExp", "input"], ["mtPlace", "input"], ["mtType", "change"]].forEach(([id, ev]) => $(id).addEventListener(ev, () => { $(id).dataset.user = "1"; mtAuto(); }));
+$("mtNoLim").onchange = () => { const e = $("mtExp");
+  if ($("mtNoLim").checked) { if (e.value !== "Không thời hạn") e.dataset.prev = e.value; e.value = "Không thời hạn"; }
+  else { e.value = e.dataset.prev && e.dataset.prev !== "Không thời hạn" ? e.dataset.prev : ""; e.focus(); }
+  e.dataset.user = "1"; mtAuto(); };
 $("mtExpAuto").onclick = () => { ["mtExp", "mtPlace", "mtType"].forEach((id) => delete $(id).dataset.user); mtAuto(); };
 $("mtClear").onclick = () => { $("mtGender").value = ""; document.querySelectorAll("#mtk input").forEach((i) => { if (i.type !== "file") i.value = ""; });
   $("mtDanToc").value = "Kinh"; $("mtTonGiao").value = "Không"; MT.front = MT.back = MT.qr = null;
