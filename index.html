@@ -546,7 +546,12 @@ function liveMoney(el, dec) {
     try { el.setSelectionRange(pos, pos); } catch (err) {}
   });
 }
-function status(msg, cls) { const s = $("status"); s.textContent = msg; s.className = cls || ""; }
+function status(msg, cls, btnText, onBtn) {
+  const s = $("status"); s.textContent = msg; s.className = cls || "";
+  if (btnText) { const b = document.createElement("button"); b.type = "button"; b.className = "btn sec"; b.style.cssText = "margin-left:8px;padding:4px 10px;font-size:13px";
+    b.textContent = btnText; b.onclick = onBtn; s.append(" ", b); }
+}
+const errMsg = (e) => (e && (e.message || e.name)) || (e == null ? "không rõ nguyên nhân" : String(e));
 
 // ---------- assets ----------
 const LOAI = ["Sổ tiết kiệm", "Thẻ tiết kiệm", "Hợp đồng tiền gửi", "Chứng chỉ tiền gửi"];
@@ -660,34 +665,67 @@ function fields() {
   }
   return f;
 }
+const DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+const UA = navigator.userAgent || "";
+const isIOS = /iPhone|iPad|iPod/i.test(UA) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const isMobile = isIOS || /Android/i.test(UA);
+const inApp = /Zalo|FBAN|FBAV|FB_IAB|FBIOS|Instagram|Line\/|MicroMessenger|TikTok|musical_ly|Messenger/i.test(UA);
 function plainDownload(name, bytes) {
-  const url = URL.createObjectURL(new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" }));
-  const a = document.createElement("a"); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  const url = URL.createObjectURL(new Blob([bytes], { type: DOCX_MIME }));
+  const a = document.createElement("a"); a.href = url; a.download = name; a.rel = "noopener"; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 120000);
+}
+// Mở bảng chia sẻ của điện thoại (Lưu vào Tệp / gửi Zalo...). Trả về "ok", "abort" hoặc "no".
+async function shareFile(name, bytes) {
+  if (!navigator.share || !navigator.canShare || typeof File === "undefined") return "no";
+  let f; try { f = new File([bytes], name, { type: DOCX_MIME }); } catch (e) { return "no"; }
+  try { if (!navigator.canShare({ files: [f] })) return "no"; } catch (e) { return "no"; }
+  try { await navigator.share({ files: [f] }); return "ok"; }
+  catch (e) { return e && e.name === "AbortError" ? "abort" : "no"; }
 }
 const framed = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
-async function save(name, bytes) {
+let lastFile = null;
+const retry = () => lastFile && save(lastFile.name, lastFile.bytes, true);
+function copyLink() {
+  const u = location.href.split("#")[0];
+  const done = () => status("Đã sao chép link. Mở Safari/Chrome, dán link vào thanh địa chỉ rồi tạo lại file.", "okmsg");
+  if (navigator.clipboard) navigator.clipboard.writeText(u).then(done, () => status("Link app: " + u, "alert")); else status("Link app: " + u, "alert");
+}
+async function save(name, bytes, again) {
+  lastFile = { name, bytes };
   if (downloads) {
-    try { await downloads.save({ filename: name, data: new Blob([bytes]) }); status("Đã tạo " + name, "okmsg"); return; }
+    try { await downloads.save({ filename: name, data: new Blob([bytes], { type: DOCX_MIME }) }); status("Đã tạo " + name, "okmsg"); return; }
     catch (e) {
-      if (e && e.code === "declined") { status("Đã huỷ tải file.", "alert"); return; }
-      if (e && e.code === "rate_limited") { status("Đang có một hộp thoại tải file, thử lại sau giây lát.", "alert"); return; }
+      if (e && e.code === "declined") { status("Đã huỷ tải file.", "alert", "Lưu lại file", retry); return; }
+      if (e && e.code === "rate_limited") { status("Đang có một hộp thoại tải file, thử lại sau giây lát.", "alert", "Lưu lại file", retry); return; }
     }
   }
-  plainDownload(name, bytes);
-  status(framed ? "Nếu file không tự tải về: hãy đăng nhập Claude rồi mở lại link, hoặc dùng bản offline (file .html) do cán bộ KHƯT 2 gửi." : "Đã tạo " + name, framed ? "alert" : "okmsg");
+  // Điện thoại: dùng bảng chia sẻ (iPhone luôn ưu tiên; Android khi mở trong Zalo/Facebook)
+  if (isMobile && (isIOS || inApp)) {
+    const r = await shareFile(name, bytes);
+    if (r === "ok") { status("Đã tạo " + name, "okmsg"); return; }
+    if (r === "abort") { status("Đã đóng bảng lưu file. Chọn “Lưu vào Tệp” để lưu về máy.", "alert", "Lưu lại file", retry); return; }
+  }
+  if (inApp) {
+    status("Trình duyệt trong Zalo/Facebook không cho tải file. Bấm nút ⋯ (góc trên) → “Mở bằng trình duyệt” (Safari/Chrome) rồi tạo lại file.", "alert", "Sao chép link", copyLink);
+    return;
+  }
+  try { plainDownload(name, bytes); }
+  catch (e) { status("Không tải được file: " + errMsg(e), "alert", "Thử lại", retry); return; }
+  if (framed) status("Nếu file không tự tải về: hãy đăng nhập Claude rồi mở lại link, hoặc dùng bản offline (file .html) do cán bộ KHƯT 2 gửi.", "alert");
+  else status("Đã tạo " + name + (isMobile ? " — xem trong mục Tải xuống / Tệp của điện thoại." : ""), "okmsg", isMobile ? "Lưu lại file" : null, retry);
 }
 const tag = () => [strip($("cif").value), strip($("name").value)].filter(Boolean).join("_") || "KH";
 $("genHD").onclick = () => {
   try { const bytes = C.fillDocx(TPL[mode], fields(), rowsOf(assets()));
-    save("HDCC_" + mode.toUpperCase() + "_" + tag() + ".docx", bytes); } catch (e) { status("Lỗi tạo hợp đồng: " + e.message, "alert"); }
+    save("HDCC_" + mode.toUpperCase() + "_" + tag() + ".docx", bytes); } catch (e) { status("Lỗi tạo hợp đồng: " + errMsg(e), "alert"); }
 };
 $("genPNK").onclick = () => {
   const A = assets().filter((a) => a.moi); if (!A.length) return;
   const tot = A.reduce((s, a) => s + (isNaN(a.mg) ? 0 : a.mg), 0), d = parseD($("loanDate").value);
   const f = { NAME: $("name").value, CIF: $("cif").value, DAY: d ? String(d.getUTCDate()).padStart(2, "0") : "", MONTH: d ? String(d.getUTCMonth() + 1).padStart(2, "0") : "", YEAR: d ? d.getUTCFullYear() : "",
     PNK_TOTAL: C.fmt(tot, 2), PNK_CUR: mode === "usd" ? "USD" : "VNĐ", PNK_TOTAL_WORDS: mode === "usd" ? C.usdWords(tot) : C.vndWords(tot) };
-  try { save("PNK_" + mode.toUpperCase() + "_" + tag() + ".docx", C.fillDocx(TPL.pnk, f, rowsOf(A))); } catch (e) { status("Lỗi tạo phiếu: " + e.message, "alert"); }
+  try { save("PNK_" + mode.toUpperCase() + "_" + tag() + ".docx", C.fillDocx(TPL.pnk, f, rowsOf(A))); } catch (e) { status("Lỗi tạo phiếu: " + errMsg(e), "alert"); }
 };
 
 // ---------- tabs ----------
@@ -1316,7 +1354,7 @@ $("mtExpAuto").onclick = () => { ["mtExp", "mtPlace", "mtType"].forEach((id) => 
 $("mtClear").onclick = () => { $("mtGender").value = ""; document.querySelectorAll("#mtk input").forEach((i) => { if (i.type !== "file") i.value = ""; });
   $("mtDanToc").value = "Kinh"; $("mtTonGiao").value = "Không"; MT.front = MT.back = MT.qr = null;
   ["mtExp", "mtPlace", "mtType"].forEach((id) => delete $(id).dataset.user); mtSlots(); mtAuto(); mtMsg(""); };
-$("genMTK").onclick = () => mtGenerate().catch((e) => mtMsg("Lỗi tạo biểu mẫu: " + e.message, "warn"));
+$("genMTK").onclick = () => mtGenerate().catch((e) => mtMsg("Lỗi tạo biểu mẫu: " + errMsg(e), "warn"));
 mtSlots();
 
 // ---------- wiring ----------
