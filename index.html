@@ -112,12 +112,12 @@ details.more summary{cursor:pointer;color:var(--teal2);font-weight:600;font-size
 .fxlog{display:grid;gap:6px}
 .fxlog>div{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
 .fxlog b{font-variant-numeric:tabular-nums;font-size:16px}.fxlog .r{display:flex;gap:10px;align-items:baseline}
-.mark img{display:block;height:48px;width:auto;max-width:none}.mark.img{width:auto;height:auto;background:none;padding:0}
+.mark img{display:block;height:clamp(52px,14vw,72px);width:auto;max-width:92vw}.mark.img{width:auto;height:auto;background:none;padding:0}
 .sig{font-size:8px;font-weight:600;opacity:.3;margin-top:14px;letter-spacing:1px;user-select:none}
 #splash{position:fixed;inset:0;z-index:100;overflow:hidden;display:grid;place-items:center;background:linear-gradient(100deg,#01625f 0%,#016a66 55%,#02766f 100%);animation:spOut .7s ease-in 4.3s forwards;cursor:pointer}
 #splash .sp-in{position:relative;z-index:3;display:grid;justify-items:center;gap:clamp(16px,3vh,28px);padding:0 20px;text-align:center}
 #splash .sp-logo{animation:spLogo 1s cubic-bezier(.2,.8,.2,1) 1.1s both}
-#splash .sp-logo img{display:block;width:min(78vw,460px);height:auto}
+#splash .sp-logo img{display:block;width:min(86vw,560px);height:auto}
 #splash .sp-logo b{display:block;font:900 clamp(40px,10vw,80px)/1 "Be Vietnam Pro",system-ui,sans-serif;color:#f2b632;letter-spacing:2px}
 #splash .sp-msg{font:800 clamp(24px,6vw,46px)/1.25 "Be Vietnam Pro",system-ui,sans-serif;text-wrap:balance;max-width:18ch;letter-spacing:.3px;color:#fff;text-shadow:0 2px 10px #0004;animation:spIn .9s cubic-bezier(.2,.8,.2,1) 1.6s both}
 #splash .flake{position:absolute;top:-6vh;z-index:2;color:#fff;pointer-events:none;user-select:none;text-shadow:0 0 6px #fffa;animation:spFall linear infinite}
@@ -171,8 +171,8 @@ footer{max-width:760px;margin:18px auto 0;padding:0 16px;font-size:12px;color:#b
 </style>
 </head>
 <body>
-<div id="splash" role="status" aria-label="Chúc Anh Chị một ngày làm việc hiệu quả"><div class="sp-in"><div class="sp-logo"><img src="logo-bidv-gold.png?v=2" alt="BIDV" onerror="this.outerHTML='<b>BIDV</b>'"></div><div class="sp-msg">Chúc Anh&nbsp;Chị một ngày làm&nbsp;việc hiệu&nbsp;quả</div></div><svg class="sleigh" id="slg" viewBox="-84 -70 470 126" aria-hidden="true"></svg><div class="sp-hint">Chạm để bỏ qua</div></div>
-<header><div class="brand"><div class="mark" id="mark"><img id="logoImg" src="logo-bidv.png" alt="BIDV" hidden><div id="logoK2"><b>K2</b><i></i></div></div>
+<div id="splash" role="status" aria-label="Chúc Anh Chị một ngày làm việc hiệu quả"><div class="sp-in"><div class="sp-logo"><img src="logo-bidv-70.png?v=1" alt="BIDV – 70 năm Tự hào phát triển cùng đất nước" onerror="this.outerHTML='<b>BIDV</b>'"></div><div class="sp-msg">Chúc Anh&nbsp;Chị một ngày làm&nbsp;việc hiệu&nbsp;quả</div></div><svg class="sleigh" id="slg" viewBox="-84 -70 470 126" aria-hidden="true"></svg><div class="sp-hint">Chạm để bỏ qua</div></div>
+<header><div class="brand"><div class="mark" id="mark"><img id="logoImg" src="logo-bidv-70.png?v=1" alt="BIDV – 70 năm" hidden><div id="logoK2"><b>K2</b><i></i></div></div>
 <div><h1>KHỐI BÁN LẺ - BIDV HÀ NỘI</h1><p class="motto">Tự hào 70 năm phát triển</p><p class="sub">Công cụ hỗ trợ Soạn thảo Hồ sơ cầm cố</p></div></div></header>
 <main>
 <div class="tabs" role="tablist">
