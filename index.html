@@ -234,6 +234,18 @@ main{margin-top:-30px}
 .vks-o b{font-size:16px}.vks-o span{font-size:13px;color:var(--mute);line-height:1.4}
 .vks-o:hover,.vks-o:focus-visible{border-color:var(--teal2)}
 .vks-x{border:0;background:none;color:var(--mute);font:600 15px inherit;min-height:46px;cursor:pointer}
+.lsres{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.lsres div{background:var(--mint);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:2px}
+.lsres div span{font-size:12.5px;color:var(--mute)}.lsres div b{font-size:22px;color:var(--teal2);font-variant-numeric:tabular-nums}
+.lsres div.main{grid-column:1/-1;background:var(--teal);color:#fff}.lsres div.main span{color:#d4ecea}.lsres div.main b{color:#fff;font-size:28px}
+.lsres p{grid-column:1/-1;margin:0;font-size:13px;color:var(--mute)}
+.lsscroll{overflow-x:auto;margin:0 -4px}
+.lst{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums;min-width:520px}
+.lst th{font-size:12px;color:var(--mute);font-weight:600;text-align:right;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+.lst th:first-child,.lst td:first-child{text-align:left;position:sticky;left:0;background:var(--card)}
+.lst td{text-align:right;padding:9px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+.lst td:nth-child(2){font-weight:700}.lst tr{cursor:pointer}.lst tr.on td{background:var(--mint)}
+.bnav .in{grid-template-columns:repeat(6,minmax(0,1fr))!important}.bnav button{font-size:11px!important}
 </style>
 </head>
 <body>
@@ -362,6 +374,17 @@ main{margin-top:-30px}
  <p class="hint">Nguồn: tiện ích tỷ giá BIDV được tự động cập nhật từ Fxhub. Tự động kiểm tra 2 tiếng/lần từ 07:00 đến 17:00 hằng ngày và chỉ ghi lại khi công bố bảng giá mới, nên “Lần thay đổi” là số lần app ghi nhận được trong ngày; nếu BIDV đổi giá nhiều lần trong 2 tiếng thì lần ở giữa có thể không được ghi. Tỷ giá chỉ để tham khảo, đối chiếu lại trên hệ thống trước khi giải ngân.</p>
 </section>
 </div>
+<div id="ls" class="hide">
+<section class="card"><h2><span>%</span>Quy đổi lãi suất tiền gửi (VND)</h2>
+ <div class="grid">
+  <div><label for="lsTerm">Kỳ hạn</label><select id="lsTerm"></select></div>
+  <div><label for="lsRate">Lãi suất cuối kỳ (trả sau)</label><div class="unit"><input id="lsRate" inputmode="decimal"><em>%/năm</em></div></div>
+ </div>
+ <div class="chips"><button type="button" class="chip" id="lsRef">Lấy lãi suất mặc định</button></div>
+ <div class="lsres" id="lsRes"></div>
+</section>
+</div>
+
 <div id="mtk" class="hide">
 <div class="seg mkseg" id="mkMode"><button type="button" data-m="cn" aria-pressed="true">👤 Cá nhân</button><button type="button" data-m="dn" aria-pressed="false">🏢 Doanh nghiệp</button></div>
 <div id="mkCN">
@@ -504,6 +527,7 @@ main{margin-top:-30px}
  <button type="button" data-nav="cc"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Cầm cố</button>
  <button type="button" data-nav="calc"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>Kỳ hạn</button>
  <button type="button" data-nav="fx"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Tỷ giá</button>
+ <button type="button" data-nav="ls"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>Lãi suất</button>
  <button type="button" data-nav="mtk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V8l9-5 9 5v13"/><path d="M9 21v-6h6v6"/></svg>Mở TK</button>
 </div></nav>
 <div class="bar"><div id="status"></div><div class="in">
@@ -926,13 +950,13 @@ $("genPNK").onclick = () => {
 function setTab(t) {
   if ($("home")) { $("home").classList.add("hide"); document.querySelector(".tabs").classList.remove("hide"); homeNav(t); }
   ["usd", "vnd", "calc", "fx", "mtk"].forEach((k) => $("t-" + k).setAttribute("aria-selected", k === t));
-  const tool = t === "calc" || t === "fx" || t === "mtk";
-  $("loan").classList.toggle("hide", tool); $("calc").classList.toggle("hide", t !== "calc"); $("fxs").classList.toggle("hide", t !== "fx"); $("mtk").classList.toggle("hide", t !== "mtk");
-  document.querySelector(".bar").classList.toggle("hide", t === "calc" || t === "fx");
+  const tool = t === "calc" || t === "fx" || t === "mtk" || t === "ls";
+  $("loan").classList.toggle("hide", tool); $("calc").classList.toggle("hide", t !== "calc"); $("fxs").classList.toggle("hide", t !== "fx"); $("mtk").classList.toggle("hide", t !== "mtk"); $("ls").classList.toggle("hide", t !== "ls");
+  document.querySelector(".bar").classList.toggle("hide", t === "calc" || t === "fx" || t === "ls");
   $("genHD").classList.toggle("hide", t === "mtk"); $("genPNK").classList.toggle("hide", t === "mtk"); $("genMTK").classList.toggle("hide", t !== "mtk" || (window.MKM || "cn") !== "cn"); $("genDN").classList.toggle("hide", t !== "mtk" || (window.MKM || "cn") !== "dn");
   document.querySelector(".bar .in").style.gridTemplateColumns = t === "mtk" ? "minmax(0,1fr)" : "";
   if (t === "fx") fxRender();
-  else if (t === "mtk") {}
+  else if (t === "mtk" || t === "ls") {}
   else if (t !== "calc") { mode = t;
     document.querySelectorAll(".usd-only").forEach((e) => e.classList.toggle("hide", mode !== "usd"));
     document.querySelectorAll(".vnd-only").forEach((e) => e.classList.toggle("hide", mode !== "vnd"));
@@ -2108,13 +2132,48 @@ $("reset").onclick = () => { if ($("reset").dataset.armed) { $("loan").reset(); 
   else { $("reset").dataset.armed = 1; $("reset").textContent = "Bấm lần nữa để xác nhận xoá"; setTimeout(() => { delete $("reset").dataset.armed; $("reset").textContent = "Xoá toàn bộ dữ liệu đã nhập"; }, 4000); } };
 addAsset(); setTab("usd");
 // ---------- Trang chủ dạng ô lưới + thanh menu dưới ----------
+// ---------- Quy đổi lãi suất (theo Phụ lục 01: Bảng quy đổi lãi suất VND) ----------
+// [kỳ hạn, lãi suất cuối kỳ %/năm, loại quy đổi có áp dụng: T trả trước, M hàng tháng, Q hàng quý, S 6 tháng, Y 12 tháng]
+const LS_REF = [["7D",0.3,""],["14D",0.3,""],["21D",0.3,""],["364D",6.8,""],["1M",4.5,"T"],["2M",4.5,"TM"],["3M",5,"TM"],["4M",5,"TM"],["5M",5,"TM"],["6M",5.5,"TMQ"],["7M",5.5,"TM"],["8M",5.5,"TM"],["9M",5.6,"TMQ"],["10M",5.6,"TM"],["11M",5.6,"TM"],["12M",6.8,"TMQS"],["13M",6.8,"TM"],["15M",6.8,"TMQ"],["18M",6.8,"TMQS"],["21M",6.9,""],["24M",6.9,"TMQSY"],["30M",6.9,""],["36M",6.9,"TQSY"],["37M",7,""],["48M",7,"TSY"],["60M",7,"TSY"]];
+const LS_K = { M: [1, "Lãi trả hàng tháng"], Q: [3, "Lãi trả hàng quý"], S: [6, "Lãi trả 6 tháng/lần"], Y: [12, "Lãi trả 12 tháng/lần"] };
+const lsName = (t) => /D$/.test(t) ? (t === "7D" ? "1 tuần" : t === "14D" ? "2 tuần" : t === "21D" ? "3 tuần" : parseInt(t) + " ngày") : parseInt(t) + " tháng";
+const lsDown = (x) => Math.floor(x * 100 + 1e-9) / 100;
+const lsFmt = (x) => x == null || isNaN(x) ? "–" : x.toLocaleString("vi-VN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+function lsConv(t, r, av) {
+  const o = {}; if (!/M$/.test(t) || isNaN(r)) return o;
+  const m = parseInt(t), d = m * 30;
+  if (av.includes("T")) o.T = lsDown(r * 100 / (100 + r * d / 365));
+  for (const c of "MQSY") if (av.includes(c)) { const k = LS_K[c][0]; o[c] = lsDown((Math.pow(r * d / 36500 + 1, k / m) - 1) / (k * 30) * 36500); }
+  return o;
+}
+function lsRender() {
+  const i = +$("lsTerm").value, [t, , av] = LS_REF[i], r = num($("lsRate").value), o = lsConv(t, r, av), box = $("lsRes");
+  box.innerHTML = "";
+  box.append(el("div", { className: "main" }, [el("span", { textContent: lsName(t) + " · lãi cuối kỳ" }), el("b", { textContent: isNaN(r) ? "–" : lsFmt(r) + "%" })]));
+  if (o.T != null) box.append(el("div", {}, [el("span", { textContent: "Lãi trả trước" }), el("b", { textContent: lsFmt(o.T) + "%" })]));
+  for (const c of "MQSY") if (o[c] != null) box.append(el("div", {}, [el("span", { textContent: LS_K[c][1] }), el("b", { textContent: lsFmt(o[c]) + "%" })]));
+  if (!av) box.append(el("p", { textContent: "Kỳ hạn này chỉ có hình thức lãi trả cuối kỳ." }));
+  document.querySelectorAll("#lsRows tr").forEach((tr, j) => tr.classList.toggle("on", j === i));
+}
+function lsPick(i) { $("lsTerm").value = i; $("lsRate").value = String(LS_REF[i][1]).replace(".", ","); lsRender(); }
+(function lsInit() {
+  LS_REF.forEach(([t], i) => $("lsTerm").append(el("option", { value: i, textContent: lsName(t) })));
+  if ($("lsRows")) LS_REF.forEach(([t, r, av], i) => { const o = lsConv(t, r, av);
+    const tr = el("tr", {}, [el("td", { textContent: lsName(t) }), el("td", { textContent: lsFmt(r) })].concat("TMQSY".split("").map((c) => el("td", { textContent: o[c] != null ? lsFmt(o[c]) : "" }))));
+    tr.onclick = () => { lsPick(i); window.scrollTo({ top: 0, behavior: "smooth" }); }; $("lsRows").append(tr); });
+  $("lsTerm").onchange = () => lsPick(+$("lsTerm").value);
+  $("lsRate").addEventListener("input", lsRender);
+  $("lsRef").onclick = () => lsPick(+$("lsTerm").value);
+  lsPick(LS_REF.findIndex((x) => x[0] === "12M"));
+})();
+
 function homeNav(t) {
-  const k = t === "home" ? "home" : t === "fx" ? "fx" : t === "mtk" ? "mtk" : t === "calc" ? "calc" : "cc";
+  const k = t === "home" ? "home" : t === "ls" ? "ls" : t === "fx" ? "fx" : t === "mtk" ? "mtk" : t === "calc" ? "calc" : "cc";
   document.querySelectorAll("#ccMode button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.m === t));
   document.querySelectorAll(".bnav button").forEach((b) => { if (b.dataset.nav === k) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
 }
 function goHome() {
-  ["loan", "calc", "fxs", "mtk"].forEach((id) => $(id).classList.add("hide"));
+  ["loan", "calc", "fxs", "mtk", "ls"].forEach((id) => $(id).classList.add("hide"));
   document.querySelector(".tabs").classList.add("hide"); document.querySelector(".bar").classList.add("hide");
   $("home").classList.remove("hide"); homeNav("home"); status(""); homeFx(); homeRecent();
   const n = new Date(); $("hmDate").textContent = WD[n.getDay()] + ", " + String(n.getDate()).padStart(2, "0") + "/" + String(n.getMonth() + 1).padStart(2, "0") + "/" + n.getFullYear();
