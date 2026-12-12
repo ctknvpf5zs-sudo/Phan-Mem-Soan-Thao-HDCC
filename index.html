@@ -235,15 +235,19 @@ main{margin-top:-30px}
 .vks-o:hover,.vks-o:focus-visible{border-color:var(--teal2)}
 .vks-x{border:0;background:none;color:var(--mute);font:600 15px inherit;min-height:46px;cursor:pointer}
 .exn{margin:-4px 0 4px;font-size:13px;color:var(--mute);word-break:break-all}
-.vks-o.exo{flex-direction:row;align-items:center;gap:12px}.exo i{font-style:normal;font-size:24px;width:32px;text-align:center;flex:none}.exo div{display:flex;flex-direction:column;gap:2px}
+.exo div{display:flex;flex-direction:column;gap:2px}
 .pv{position:fixed;inset:0;z-index:70;background:#55625f;display:flex;flex-direction:column}
 .pv-top{display:flex;align-items:center;gap:6px;background:var(--card);color:var(--ink);padding:calc(8px + env(safe-area-inset-top)) 10px 8px;border-bottom:1px solid var(--line)}
 .pv-top b{flex:1;min-width:0;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pv-top .chip{flex:none}
+.pv-top .chip{flex:none}.pv-top .pvz{width:38px;padding:0;font-size:20px;line-height:1}
 .pv-body{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:10px 6px calc(16px + env(safe-area-inset-bottom))}
 .pv-body .docx-wrapper{background:transparent!important;padding:0!important}
 .pv-body .docx-wrapper>section.docx{margin:0 auto 12px!important;box-shadow:0 2px 10px #0005!important}
 .pv-msg{color:#fff;text-align:center;padding:40px 16px;font-size:15px}
+.pv-body section.docx{overflow:hidden;color:#000;background:#fff}
+.pv-body section.docx table{table-layout:fixed!important;border-collapse:collapse}
+.pv-body section.docx td,.pv-body section.docx th{overflow-wrap:anywhere;word-break:normal}
+.pv-body .pv-box{font-family:"Segoe UI Symbol","Apple Symbols","Noto Sans Symbols 2","DejaVu Sans",sans-serif!important;font-size:1em}
 .lsres{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
 .lsres div{background:var(--mint);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:2px}
 .lsres div span{font-size:12.5px;color:var(--mute)}.lsres div b{font-size:22px;color:var(--teal2);font-variant-numeric:tabular-nums}
@@ -535,13 +539,13 @@ main{margin-top:-30px}
 <div id="exSheet" class="vks hide" role="dialog" aria-modal="true" aria-labelledby="exT"><div class="vks-in">
  <h3 id="exT">Xuất file</h3>
  <p class="exn" id="exName"></p>
- <button type="button" class="vks-o exo" data-k="view"><i aria-hidden="true">👁️</i><div><b>Xem trước</b><span>Xem nội dung biểu mẫu ngay trên máy trước khi gửi hoặc lưu.</span></div></button>
- <button type="button" class="vks-o exo" data-k="send"><i aria-hidden="true">📨</i><div><b>Gửi mail, Zalo</b><span>Mở bảng chia sẻ của máy để gửi file qua Zalo, Gmail, Outlook…</span></div></button>
- <button type="button" class="vks-o exo" data-k="save"><i aria-hidden="true">💾</i><div><b>Lưu vào tệp</b><span>Lưu file Word (.docx) về máy.</span></div></button>
+ <button type="button" class="vks-o exo" data-k="view"><div><b>Xem trước</b><span>Xem nội dung biểu mẫu ngay trên máy trước khi gửi hoặc lưu.</span></div></button>
+ <button type="button" class="vks-o exo" data-k="send"><div><b>Gửi mail, Zalo</b><span>Mở bảng chia sẻ của máy để gửi file qua Zalo, Gmail, Outlook…</span></div></button>
+ <button type="button" class="vks-o exo" data-k="save"><div><b>Lưu vào tệp</b><span>Lưu file Word (.docx) về máy.</span></div></button>
  <button type="button" class="vks-x" id="exCancel">Đóng</button>
 </div></div>
 <div id="pv" class="pv hide" role="dialog" aria-modal="true" aria-label="Xem trước file">
- <div class="pv-top"><b id="pvName"></b><button type="button" class="chip" id="pvSend">📨 Gửi</button><button type="button" class="chip" id="pvSave">💾 Lưu</button><button type="button" class="chip" id="pvClose" aria-label="Đóng xem trước">✕</button></div>
+ <div class="pv-top"><b id="pvName"></b><button type="button" class="chip pvz" id="pvOut" aria-label="Thu nhỏ">−</button><button type="button" class="chip pvz" id="pvIn" aria-label="Phóng to">+</button><button type="button" class="chip" id="pvSend">Gửi</button><button type="button" class="chip" id="pvSave">Lưu</button><button type="button" class="chip" id="pvClose" aria-label="Đóng xem trước">✕</button></div>
  <div class="pv-body" id="pvBody"></div>
 </div>
 <nav class="bnav" aria-label="Menu chính"><div class="in">
@@ -998,16 +1002,50 @@ async function pvOpen() {
     if (!(window.docx && window.docx.renderAsync)) await dnLoadScript("https://cdn.jsdelivr.net/npm/docx-preview@0.3.5/dist/docx-preview.min.js");
     if (lastFile !== f || $("pv").classList.contains("hide")) return;
     const out = document.createElement("div");
-    await window.docx.renderAsync(new Blob([f.bytes], { type: DOCX_MIME }), out, null, { inWrapper: true, breakPages: true, ignoreLastRenderedPageBreak: true, experimental: true, useBase64URL: true });
-    box.innerHTML = ""; box.append(out); pvFit();
+    PV.z = 1;
+    await window.docx.renderAsync(await pvPrep(f.bytes), out, null, { inWrapper: true, breakPages: true, ignoreLastRenderedPageBreak: true, experimental: true, useBase64URL: true });
+    pvSymbols(out); box.innerHTML = ""; box.append(out); pvFit();
   } catch (e) {
     box.innerHTML = ""; box.append(el("div", { className: "pv-msg", textContent: "Không mở được bản xem trước (" + errMsg(e) + "). Kiểm tra kết nối mạng, hoặc bấm “Lưu” để mở file bằng Word." }));
   }
 }
+// Ô đánh dấu trong biểu mẫu dùng phông Wingdings (điện thoại không có): đổi sang ký tự ☐ ☑ ☒
+const PV_SYM = { "\uf0a8": "☐", "\uf06f": "☐", "\uf071": "☐", "\uf0fe": "☑", "\uf0fd": "☒", "\uf078": "☒", "\uf0fc": "✓", "\uf0a7": "▪", "\uf09f": "•", "\uf0d8": "➢", "\uf076": "❖" };
+function pvSymbols(root) {
+  root.querySelectorAll("span").forEach((n) => {
+    if (n.children.length || !/[\uf000-\uf0ff]/.test(n.textContent)) return;
+    n.textContent = n.textContent.replace(/[\uf000-\uf0ff]/g, (c) => PV_SYM[c] || "☐"); n.style.fontFamily = ""; n.classList.add("pv-box");
+  });
+}
+// Ô tích dạng trường biểu mẫu Word (FORMCHECKBOX) không hiện khi xem trước: đổi thành ký tự ☐ / ☑ đúng trạng thái
+async function pvPrep(bytes) {
+  try {
+    const z = await JSZip.loadAsync(bytes);
+    const names = Object.keys(z.files).filter((n) => /^word\/(document|header\d*|footer\d*)\.xml$/.test(n));
+    for (const n of names) {
+      let x = await z.file(n).async("string"); if (!/w:checkBox/.test(x)) continue;
+      x = x.replace(/<w:r\b[^>]*>((?:(?!<\/w:r>)[\s\S])*?)<w:fldChar w:fldCharType="begin"[^>]*>\s*<w:ffData>([\s\S]*?)<\/w:ffData>\s*<\/w:fldChar>\s*<\/w:r>[\s\S]*?<w:fldChar w:fldCharType="end"\s*\/>\s*<\/w:r>/g, (m, pre, ff) => {
+        if (!/<w:checkBox/.test(ff)) return m;
+        const ck = /<w:checked(?:\s+w:val="(?:1|true|on)")?\s*\/>/.test(ff) || (!/<w:checked/.test(ff) && /<w:default\s+w:val="(?:1|true|on)"/.test(ff));
+        const rpr = (pre.match(/<w:rPr>[\s\S]*?<\/w:rPr>/) || [""])[0].replace(/<w:rFonts[^>]*\/>/, "");
+        return "<w:r>" + rpr + "<w:t>" + (ck ? "☑" : "☐") + "</w:t></w:r>";
+      });
+      z.file(n, x);
+    }
+    return await z.generateAsync({ type: "blob", mimeType: DOCX_MIME });
+  } catch (e) { return new Blob([bytes], { type: DOCX_MIME }); }
+}
+const PV = { z: 1 };
 function pvFit() {
   const w = $("pvBody").querySelector(".docx-wrapper"); if (!w) return;
   w.style.zoom = ""; const pg = w.querySelector("section.docx"); if (!pg) return;
-  const k = Math.min(1, ($("pvBody").clientWidth - 12) / pg.offsetWidth); w.style.zoom = k < 1 ? String(k) : "";
+  const k = Math.min(1, ($("pvBody").clientWidth - 12) / pg.offsetWidth) * PV.z; w.style.zoom = k !== 1 ? String(k) : "";
+  $("pvOut").disabled = PV.z <= 1; $("pvIn").disabled = PV.z >= 3;
+}
+function pvZoom(d) {
+  const b = $("pvBody"), cx = (b.scrollLeft + b.clientWidth / 2) / b.scrollWidth, cy = (b.scrollTop + b.clientHeight / 2) / b.scrollHeight;
+  PV.z = Math.max(1, Math.min(3, Math.round((PV.z + d) * 2) / 2)); pvFit();
+  b.scrollLeft = cx * b.scrollWidth - b.clientWidth / 2; b.scrollTop = cy * b.scrollHeight - b.clientHeight / 2;
 }
 function pvClose() { $("pv").classList.add("hide"); $("pvBody").innerHTML = ""; document.body.style.overflow = ""; }
 const tag = () => [strip($("cif").value), strip($("name").value)].filter(Boolean).join("_") || "KH";
@@ -2483,7 +2521,7 @@ $("vkSheet").addEventListener("click", (e) => { if (e.target === $("vkSheet")) c
 $("exSheet").querySelectorAll(".vks-o").forEach((b) => b.onclick = () => { const k = b.dataset.k; if (k === "view") { pvOpen(); return; } exClose(); if (k === "send") exSend(); else retry(); });
 $("exCancel").onclick = exClose;
 $("exSheet").addEventListener("click", (e) => { if (e.target === $("exSheet")) exClose(); });
-$("pvClose").onclick = pvClose; $("pvSend").onclick = () => { pvClose(); exSend(); }; $("pvSave").onclick = () => { pvClose(); retry(); };
+$("pvClose").onclick = pvClose; $("pvIn").onclick = () => pvZoom(0.5); $("pvOut").onclick = () => pvZoom(-0.5); $("pvSend").onclick = () => { pvClose(); exSend(); }; $("pvSave").onclick = () => { pvClose(); retry(); };
 window.addEventListener("resize", () => { if (!$("pv").classList.contains("hide")) pvFit(); });
 document.addEventListener("keydown", (e) => { if (e.key !== "Escape") return; if (!$("pv").classList.contains("hide")) pvClose(); else if (!$("exSheet").classList.contains("hide")) exClose(); });
 $("useFaceMon").onclick = () => { const face = assets().reduce((s, a) => s + (isNaN(a.mg) ? 0 : a.mg), 0); if (face) { $("amount").value = fmtM(face, 0); recalc(); } };
