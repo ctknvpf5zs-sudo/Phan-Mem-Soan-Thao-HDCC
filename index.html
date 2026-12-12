@@ -234,6 +234,16 @@ main{margin-top:-30px}
 .vks-o b{font-size:16px}.vks-o span{font-size:13px;color:var(--mute);line-height:1.4}
 .vks-o:hover,.vks-o:focus-visible{border-color:var(--teal2)}
 .vks-x{border:0;background:none;color:var(--mute);font:600 15px inherit;min-height:46px;cursor:pointer}
+.exn{margin:-4px 0 4px;font-size:13px;color:var(--mute);word-break:break-all}
+.vks-o.exo{flex-direction:row;align-items:center;gap:12px}.exo i{font-style:normal;font-size:24px;width:32px;text-align:center;flex:none}.exo div{display:flex;flex-direction:column;gap:2px}
+.pv{position:fixed;inset:0;z-index:70;background:#55625f;display:flex;flex-direction:column}
+.pv-top{display:flex;align-items:center;gap:6px;background:var(--card);color:var(--ink);padding:calc(8px + env(safe-area-inset-top)) 10px 8px;border-bottom:1px solid var(--line)}
+.pv-top b{flex:1;min-width:0;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pv-top .chip{flex:none}
+.pv-body{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:10px 6px calc(16px + env(safe-area-inset-bottom))}
+.pv-body .docx-wrapper{background:transparent!important;padding:0!important}
+.pv-body .docx-wrapper>section.docx{margin:0 auto 12px!important;box-shadow:0 2px 10px #0005!important}
+.pv-msg{color:#fff;text-align:center;padding:40px 16px;font-size:15px}
 .lsres{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
 .lsres div{background:var(--mint);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:2px}
 .lsres div span{font-size:12.5px;color:var(--mute)}.lsres div b{font-size:22px;color:var(--teal2);font-variant-numeric:tabular-nums}
@@ -522,6 +532,18 @@ main{margin-top:-30px}
  <button type="button" class="vks-o" data-k="td"><b>Vay thấu chi</b><span>Cấp hạn mức thấu chi trên tài khoản thanh toán của khách hàng.</span></button>
  <button type="button" class="vks-x" id="vkCancel">Huỷ</button>
 </div></div>
+<div id="exSheet" class="vks hide" role="dialog" aria-modal="true" aria-labelledby="exT"><div class="vks-in">
+ <h3 id="exT">Xuất file</h3>
+ <p class="exn" id="exName"></p>
+ <button type="button" class="vks-o exo" data-k="view"><i aria-hidden="true">👁️</i><div><b>Xem trước</b><span>Xem nội dung biểu mẫu ngay trên máy trước khi gửi hoặc lưu.</span></div></button>
+ <button type="button" class="vks-o exo" data-k="send"><i aria-hidden="true">📨</i><div><b>Gửi mail, Zalo</b><span>Mở bảng chia sẻ của máy để gửi file qua Zalo, Gmail, Outlook…</span></div></button>
+ <button type="button" class="vks-o exo" data-k="save"><i aria-hidden="true">💾</i><div><b>Lưu vào tệp</b><span>Lưu file Word (.docx) về máy.</span></div></button>
+ <button type="button" class="vks-x" id="exCancel">Đóng</button>
+</div></div>
+<div id="pv" class="pv hide" role="dialog" aria-modal="true" aria-label="Xem trước file">
+ <div class="pv-top"><b id="pvName"></b><button type="button" class="chip" id="pvSend">📨 Gửi</button><button type="button" class="chip" id="pvSave">💾 Lưu</button><button type="button" class="chip" id="pvClose" aria-label="Đóng xem trước">✕</button></div>
+ <div class="pv-body" id="pvBody"></div>
+</div>
 <nav class="bnav" aria-label="Menu chính"><div class="in">
  <button type="button" data-nav="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Trang chủ</button>
  <button type="button" data-nav="cc"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Cầm cố</button>
@@ -903,36 +925,91 @@ async function shareFile(name, bytes) {
 }
 const framed = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
 let lastFile = null;
-const retry = () => lastFile && save(lastFile.name, lastFile.bytes, true);
+const retry = () => lastFile && saveFile(lastFile.name, lastFile.bytes);
 function copyLink() {
   const u = location.href.split("#")[0];
   const done = () => status("Đã sao chép link. Mở Safari/Chrome, dán link vào thanh địa chỉ rồi tạo lại file.", "okmsg");
   if (navigator.clipboard) navigator.clipboard.writeText(u).then(done, () => status("Link app: " + u, "alert")); else status("Link app: " + u, "alert");
 }
-async function save(name, bytes, again) {
-  lastFile = { name, bytes }; if (!again) homeLog(name);
+// Sau khi tạo file: cho người dùng chọn Xem trước / Gửi mail, Zalo / Lưu vào tệp
+async function save(name, bytes) {
+  lastFile = { name, bytes }; homeLog(name);
+  status("Đã tạo " + name + ".", "okmsg", "Xuất file", exOpen);
+  exOpen();
+}
+function exOpen() {
+  if (!lastFile) return;
+  $("exName").textContent = lastFile.name; $("exSheet").classList.remove("hide"); document.body.style.overflow = "hidden";
+  setTimeout(() => $("exSheet").querySelector(".vks-o").focus(), 50);
+}
+function exClose() { $("exSheet").classList.add("hide"); if ($("pv").classList.contains("hide")) document.body.style.overflow = ""; }
+const isStandalone = !!(navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches));
+// Gửi: bảng chia sẻ của máy (Zalo, Gmail, Outlook...). Máy không hỗ trợ thì lưu file và mở thư mới để đính kèm.
+async function exSend() {
+  const f = lastFile; if (!f) return;
+  const r = await shareFile(f.name, f.bytes);
+  if (r === "ok") { status("Đã gửi / chia sẻ " + f.name + ".", "okmsg"); return; }
+  if (r === "abort") { status("Đã đóng bảng chia sẻ, file chưa được gửi.", "alert", "Gửi lại", exSend); return; }
+  if (inApp) { status("Trình duyệt trong Zalo/Facebook không gửi được file. Bấm nút ⋯ (góc trên) → “Mở bằng trình duyệt” (Safari/Chrome) rồi tạo lại file.", "alert", "Sao chép link", copyLink); return; }
+  const ok = await saveFile(f.name, f.bytes, true);
+  const mail = () => { location.href = "mailto:?subject=" + encodeURIComponent(f.name.replace(/\.docx$/i, "")) + "&body=" + encodeURIComponent("Gửi kèm file " + f.name + "."); };
+  status((ok ? "Máy này không mở được bảng chia sẻ nên file đã được lưu về máy. " : "Máy này không mở được bảng chia sẻ. ") + "Mở Zalo hoặc thư điện tử rồi đính kèm file " + f.name + ".", "alert", "Soạn mail", mail);
+}
+async function saveFile(name, bytes, quiet) {
   if (downloads) {
-    try { await downloads.save({ filename: name, data: new Blob([bytes], { type: DOCX_MIME }) }); status("Đã tạo " + name, "okmsg"); return; }
+    try { await downloads.save({ filename: name, data: new Blob([bytes], { type: DOCX_MIME }) }); if (!quiet) status("Đã lưu " + name, "okmsg"); return true; }
     catch (e) {
-      if (e && e.code === "declined") { status("Đã huỷ tải file.", "alert", "Lưu lại file", retry); return; }
-      if (e && e.code === "rate_limited") { status("Đang có một hộp thoại tải file, thử lại sau giây lát.", "alert", "Lưu lại file", retry); return; }
+      if (e && e.code === "declined") { status("Đã huỷ tải file.", "alert", "Lưu lại file", retry); return false; }
+      if (e && e.code === "rate_limited") { status("Đang có một hộp thoại tải file, thử lại sau giây lát.", "alert", "Lưu lại file", retry); return false; }
     }
   }
-  // Điện thoại: dùng bảng chia sẻ (iPhone luôn ưu tiên; Android khi mở trong Zalo/Facebook)
-  if (isMobile && (isIOS || inApp)) {
+  // Máy tính (Chrome/Edge): cho chọn thư mục lưu
+  if (!isMobile && !framed && window.showSaveFilePicker) {
+    try {
+      const h = await showSaveFilePicker({ suggestedName: name, types: [{ description: "Tài liệu Word", accept: { [DOCX_MIME]: [".docx"] } }] });
+      const w = await h.createWritable(); await w.write(new Blob([bytes], { type: DOCX_MIME })); await w.close();
+      if (!quiet) status("Đã lưu " + name + ".", "okmsg"); return true;
+    } catch (e) { if (e && e.name === "AbortError") { status("Đã huỷ lưu file.", "alert", "Lưu lại file", retry); return false; } }
+  }
+  // Trong Zalo/Facebook hoặc app iPhone thêm ra màn hình chính: không tải thẳng được, dùng bảng chia sẻ → “Lưu vào Tệp”
+  if (isMobile && (inApp || (isIOS && isStandalone))) {
     const r = await shareFile(name, bytes);
-    if (r === "ok") { status("Đã tạo " + name, "okmsg"); return; }
-    if (r === "abort") { status("Đã đóng bảng lưu file. Chọn “Lưu vào Tệp” để lưu về máy.", "alert", "Lưu lại file", retry); return; }
+    if (r === "ok") { if (!quiet) status("Đã lưu " + name + ".", "okmsg"); return true; }
+    if (r === "abort") { status("Đã đóng bảng lưu file. Chọn “Lưu vào Tệp” để lưu về máy.", "alert", "Lưu lại file", retry); return false; }
   }
   if (inApp) {
     status("Trình duyệt trong Zalo/Facebook không cho tải file. Bấm nút ⋯ (góc trên) → “Mở bằng trình duyệt” (Safari/Chrome) rồi tạo lại file.", "alert", "Sao chép link", copyLink);
-    return;
+    return false;
   }
   try { plainDownload(name, bytes); }
-  catch (e) { status("Không tải được file: " + errMsg(e), "alert", "Thử lại", retry); return; }
+  catch (e) { status("Không tải được file: " + errMsg(e), "alert", "Thử lại", retry); return false; }
+  if (quiet) return true;
   if (framed) status("Nếu file không tự tải về: hãy đăng nhập Claude rồi mở lại link, hoặc dùng bản offline (file .html) do cán bộ KHƯT 2 gửi.", "alert");
-  else status("Đã tạo " + name + (isMobile ? " — xem trong mục Tải xuống / Tệp của điện thoại." : ""), "okmsg", isMobile ? "Lưu lại file" : null, retry);
+  else status("Đã lưu " + name + (isIOS ? " — xem trong ứng dụng Tệp › Tải về." : isMobile ? " — xem trong mục Tải xuống của điện thoại." : " vào thư mục Tải xuống."), "okmsg", isMobile ? "Lưu lại file" : null, retry);
+  return true;
 }
+// Xem trước file .docx ngay trên máy (thư viện docx-preview)
+async function pvOpen() {
+  const f = lastFile; if (!f) return;
+  exClose(); $("pvName").textContent = f.name; $("pv").classList.remove("hide"); document.body.style.overflow = "hidden";
+  const box = $("pvBody"); box.innerHTML = '<div class="pv-msg">Đang mở bản xem trước…</div>';
+  try {
+    if (!window.JSZip) await dnLoadScript("https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js");
+    if (!(window.docx && window.docx.renderAsync)) await dnLoadScript("https://cdn.jsdelivr.net/npm/docx-preview@0.3.5/dist/docx-preview.min.js");
+    if (lastFile !== f || $("pv").classList.contains("hide")) return;
+    const out = document.createElement("div");
+    await window.docx.renderAsync(new Blob([f.bytes], { type: DOCX_MIME }), out, null, { inWrapper: true, breakPages: true, ignoreLastRenderedPageBreak: true, experimental: true, useBase64URL: true });
+    box.innerHTML = ""; box.append(out); pvFit();
+  } catch (e) {
+    box.innerHTML = ""; box.append(el("div", { className: "pv-msg", textContent: "Không mở được bản xem trước (" + errMsg(e) + "). Kiểm tra kết nối mạng, hoặc bấm “Lưu” để mở file bằng Word." }));
+  }
+}
+function pvFit() {
+  const w = $("pvBody").querySelector(".docx-wrapper"); if (!w) return;
+  w.style.zoom = ""; const pg = w.querySelector("section.docx"); if (!pg) return;
+  const k = Math.min(1, ($("pvBody").clientWidth - 12) / pg.offsetWidth); w.style.zoom = k < 1 ? String(k) : "";
+}
+function pvClose() { $("pv").classList.add("hide"); $("pvBody").innerHTML = ""; document.body.style.overflow = ""; }
 const tag = () => [strip($("cif").value), strip($("name").value)].filter(Boolean).join("_") || "KH";
 $("genHD").onclick = () => {
   try { const mon = isMon(), bytes = C.fillDocx(mon ? TPL.vndmon : TPL[mode], fields(), rowsOf(assets()));
@@ -2403,6 +2480,12 @@ function closeVk() { $("vkSheet").classList.add("hide"); document.body.style.ove
 $("vkSheet").querySelectorAll(".vks-o").forEach((b) => b.onclick = () => { closeVk(); window.VK = b.dataset.k; setTab("vnd"); window.scrollTo({ top: 0 }); });
 $("vkCancel").onclick = closeVk;
 $("vkSheet").addEventListener("click", (e) => { if (e.target === $("vkSheet")) closeVk(); });
+$("exSheet").querySelectorAll(".vks-o").forEach((b) => b.onclick = () => { const k = b.dataset.k; if (k === "view") { pvOpen(); return; } exClose(); if (k === "send") exSend(); else retry(); });
+$("exCancel").onclick = exClose;
+$("exSheet").addEventListener("click", (e) => { if (e.target === $("exSheet")) exClose(); });
+$("pvClose").onclick = pvClose; $("pvSend").onclick = () => { pvClose(); exSend(); }; $("pvSave").onclick = () => { pvClose(); retry(); };
+window.addEventListener("resize", () => { if (!$("pv").classList.contains("hide")) pvFit(); });
+document.addEventListener("keydown", (e) => { if (e.key !== "Escape") return; if (!$("pv").classList.contains("hide")) pvClose(); else if (!$("exSheet").classList.contains("hide")) exClose(); });
 $("useFaceMon").onclick = () => { const face = assets().reduce((s, a) => s + (isNaN(a.mg) ? 0 : a.mg), 0); if (face) { $("amount").value = fmtM(face, 0); recalc(); } };
 goHome();
 
