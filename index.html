@@ -2728,7 +2728,7 @@ async function open() {
   setTimeout(() => D("dhPw").focus(), 50);
 }
 D("dhLockF").addEventListener("submit", async (e) => {
-  e.preventDefault(); const pw = D("dhPw").value.trim();
+  e.preventDefault(); const pw = norm(D("dhPw").value).replace(/\s+/g, "");
   if (!pw) { D("dhErr").textContent = "Vui lòng nhập mật khẩu."; return; }
   if (!(window.crypto && crypto.subtle)) { D("dhErr").textContent = "Trình duyệt không hỗ trợ giải mã. Hãy mở app qua đường link GitHub."; return; }
   D("dhGo").disabled = true; D("dhErr").textContent = "Đang mở…";
