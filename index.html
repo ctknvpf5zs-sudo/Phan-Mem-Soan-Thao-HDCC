@@ -340,8 +340,7 @@ main{margin-top:-30px}
    <span class="b-mtk-ch"><button type="button" data-go="mtk" data-mk="cn">Cá nhân</button><button type="button" data-go="mtk" data-mk="dn">Doanh nghiệp</button></span>
   </div>
   <button type="button" class="b-t b-dh" id="hmDh"><span class="b-ic ic-d"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18M8 14h3M8 17h6"/></svg></span><span class="b-dh-tx"><b>Tra cứu đến hạn</b><small>Vay món · Thấu chi · Tiền gửi</small></span><span class="b-lock">🔒 KHƯT 2</span></button>
-  <button type="button" class="b-t b-s" data-go="calc"><small>Tính kỳ hạn</small><b class="b-mid">Kỳ hạn &amp; ngày đáo hạn</b><span class="b-link">Hôm nay <span id="hmToday"></span></span></button>
-  <div class="b-t b-s b-rc"><small>Hồ sơ đã tạo gần đây</small><div id="hmRecent"></div></div>
+  <button type="button" class="b-t b-s" data-go="calc" style="grid-column:1/-1"><small>Tính kỳ hạn</small><b class="b-mid">Kỳ hạn &amp; ngày đáo hạn</b><span class="b-link">Hôm nay <span id="hmToday"></span></span></button>
  </div>
 </div>
 
@@ -1027,7 +1026,7 @@ function copyLink() {
 }
 // Sau khi tạo file: cho người dùng chọn Xem trước / Gửi mail, Zalo / Lưu vào tệp
 async function save(name, bytes) {
-  lastFile = { name, bytes }; homeLog(name);
+  lastFile = { name, bytes };
   status("Đã tạo " + name + ".", "okmsg", "Xuất file", exOpen);
   exOpen();
 }
@@ -2551,7 +2550,7 @@ function homeNav(t) {
 function goHome() {
   ["loan", "calc", "fxs", "mtk", "ls", "dh"].forEach((id) => $(id).classList.add("hide"));
   document.querySelector(".tabs").classList.add("hide"); document.querySelector(".bar").classList.add("hide");
-  $("home").classList.remove("hide"); homeNav("home"); status(""); homeFx(); homeRecent();
+  $("home").classList.remove("hide"); homeNav("home"); status(""); homeFx();
   const n = new Date(); $("hmDate").textContent = WD[n.getDay()] + ", " + String(n.getDate()).padStart(2, "0") + "/" + String(n.getMonth() + 1).padStart(2, "0") + "/" + n.getFullYear();
   $("hmToday").textContent = String(n.getDate()).padStart(2, "0") + "/" + String(n.getMonth() + 1).padStart(2, "0");
   window.scrollTo({ top: 0 });
@@ -2574,6 +2573,7 @@ function homeFx() {
 }
 // Hồ sơ gần đây: chỉ lưu loại hồ sơ và thời gian trên máy này, không lưu tên khách hàng
 const HM_KEY = "k2recent";
+try { localStorage.removeItem(HM_KEY); } catch (e) {} // mục "Hồ sơ đã tạo gần đây" đã bỏ: xoá dữ liệu cũ trên máy
 function homeLog(name) {
   const n = String(name || ""), k = /^HDCC_VND_MON/.test(n) ? "HĐ vay món VNĐ" : /^HDCC_USD/.test(n) ? "HĐ cầm cố USD" : /^HDCC_VND/.test(n) ? "HĐ cầm cố VNĐ" : /^PNK_/.test(n) ? "Phiếu nhập kho" : /^Mo TKTT DN/.test(n) ? "Mở TK doanh nghiệp" : "Mở TK cá nhân";
   try { const a = JSON.parse(localStorage.getItem(HM_KEY) || "[]"); a.unshift({ k, t: Date.now() }); localStorage.setItem(HM_KEY, JSON.stringify(a.slice(0, 4))); } catch (e) {}
