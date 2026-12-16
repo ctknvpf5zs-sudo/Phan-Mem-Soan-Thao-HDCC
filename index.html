@@ -2904,7 +2904,7 @@ function tidy(ws) {
   return o;
 }
 const SEC = (n) => /LUU CHUYEN TIEN TE/.test(n) ? "LC" : /KET QUA (HOAT DONG )?(SAN XUAT,? ?)?(VA )?KINH DOANH/.test(n) ? "KQ" : /CAN DOI KE TOAN|BAO CAO TINH HINH TAI CHINH/.test(n) ? "CD" : "";
-const newSrc = () => ({ sec: { CD: {}, KQ: {}, TT: {}, GT: {} }, year: null, unit: null, t133: false, t99: false, ocr: false, miss: [], tk: {}, warn: [], st: { cur: "", lc: "", swap: false, done: false, years: {} } });
+const newSrc = () => ({ sec: { CD: {}, KQ: {}, TT: {}, GT: {} }, year: null, unit: null, t133: false, t99: false, ocr: false, miss: [], lost: [], tk: {}, warn: [], st: { cur: "", lc: "", swap: false, done: false, years: {} } });
 function meta(S, n) {
   let m; const re = /(31 ?\/ ?12 ?\/ ?|31 THANG 12 NAM |KY TINH THUE:? ?(NAM )?|NAM TAI CHINH:? ?(KET THUC )?|^NAM )(20\d\d)/g;
   while ((m = re.exec(n))) S.st.years[m[m.length - 1]] = (S.st.years[m[m.length - 1]] || 0) + 1;
@@ -2968,8 +2968,9 @@ function page(S, lines, W) {
   lines.forEach((l, i) => {
     const n = txt[i]; let r = rows[i];
     // mất mã số: nhận dòng theo tên chỉ tiêu
-    if (!r && S.ocr && S.st.cur && !S.t133) { const nb = l.filter((w) => w.x0 > (ck + 1) * K && numRe.test(w.s) && isBig(w.s)), tx = l.filter((w) => w.x1 < (ck - 1) * K).map((w) => w.s).join(" "), z = lbl(tx).replace(/^\d+ /, ""), sc = S.st.cur === "LC" ? S.st.lc || "TT" : S.st.cur;
+    if (!r && S.st.cur && !S.st.tk && !S.t133) { const nb = l.filter((w) => w.x0 > (ck + 1) * K && numRe.test(w.s) && isBig(w.s)), tx = l.filter((w) => w.x1 < (ck - 1) * K).map((w) => w.s).join(" "), z = lbl(tx).replace(/^\d+ /, ""), sc = S.st.cur === "LC" ? S.st.lc || "TT" : S.st.cur;
       if (nb.length && z.length > 8) { let b = null, bs = .84; ROWS.forEach((x) => { if (x.s === sc && x.c && !S.sec[sc][x.c]) { const d = dice(z, x.l); if (d > bs) { bs = d; b = x; } } }); if (b) r = { code: b.c, label: tx, rest: l.filter((w) => w.x0 > (ck + 1) * K) }; } }
+    if (!r && S.st.cur === "CD" && !S.st.tk && n.length < 160 && /[A-Z]{3}/.test(n)) { const nb = l.filter((w) => numRe.test(w.s) && isBig(w.s) && cols.some((c) => Math.abs(w.x1 - c.x) < W * .04)); if (nb.length) S.lost.push(l.map((w) => w.s).join(" ").slice(0, 110)); }
     if (!r) {
       if (n.length < 110) { const h = SEC(n); if (h && !/THUYET MINH|\. ?\. ?\./.test(n)) { if (h !== S.st.cur) S.st.swap = false; S.st.cur = h; headSeen = true; } }
       if (/TRUC TIEP/.test(n) && S.st.cur === "LC") S.st.lc = "TT"; if (/GIAN TIEP/.test(n) && S.st.cur === "LC") S.st.lc = "GT";
@@ -3016,6 +3017,8 @@ function finish(S) {
     if (!CD["410"] && CD["400"]) CD["410"] = CD["400"].slice();
   }
   if (KQ["11"] && KQ["11"][0] + KQ["11"][1] < 0) ["02", "11", "22", "23", "25", "26", "32", "51", "52"].forEach((c) => { if (KQ[c]) KQ[c] = KQ[c].map((v) => -v); });
+  if (!S.t133) S.miss = S.miss.filter(([s, c, i]) => { const t = SUMS[s].find((x) => x[1].some(([k]) => k === c)); if (!t || SUMS[s].some((x) => x[0] === c) || !S.sec[s][t[0]] || S.miss.some((m) => m[0] === s && m[2] === i && (m[1] === t[0] || (m[1] !== c && t[1].some(([k]) => k === m[1]))))) return true;
+    const g = t[1].find(([k]) => k === c)[1], d = g * (V(S.sec, s, t[0], i) - t[1].reduce((a, [k, q]) => a + (k === c ? 0 : q * V(S.sec, s, k, i)), 0)); S.sec[s][c][i] = d; if (d) S.warn.push((s === "CD" ? "CĐKT" : s === "KQ" ? "KQKD" : "LCTT") + " mã " + c + (i ? " (năm trước)" : "") + " không đọc rõ, tạm lấy phần còn thiếu của mã " + t[0] + "."); return false; });
   // ô không nhận dạng được trên bản scan: dòng tổng lấy theo cộng chi tiết, dòng chi tiết để 0 và báo lại
   for (const k of ["CD", "KQ", "TT", "GT"]) [...S.miss].reverse().forEach(([s, c, i]) => { if (s !== k || S.t133 || !S.sec[s][c]) return; const t = SUMS[s].find((x) => x[0] === c), v = t ? t[1].reduce((a, [d, g]) => a + g * V(S.sec, s, d, i), 0) : 0; S.sec[s][c][i] = v; S.warn.push((s === "CD" ? "CĐKT" : s === "KQ" ? "KQKD" : "LCTT") + " mã " + c + (i ? " (năm trước)" : "") + " không đọc rõ trên bản scan, " + (v ? "tạm lấy theo cộng chi tiết" : "tạm ghi 0") + "."); });
   // chỉ có số tổng → đưa vào dòng chi tiết mặc định
@@ -3134,6 +3137,14 @@ function fixBook(B) {
   const S = B.sh[MAIN]; for (const c of YC) for (const r of [35, 44, 175]) { const o = S.c.get(c + r), f = FML[r].replaceAll("{c}", c); if (o && o.f && o.f !== f) { setC(S, c + r, { f, v: 0 }); done.push(MAIN + "!" + c + r); } }
   return done;
 }
+// làm tròn sang triệu đồng sao cho cộng chi tiết đúng bằng số tổng đã làm tròn (phần lẻ dồn vào dòng có phần lẻ lớn nhất)
+function million(D, s, i, tol) {
+  const o = {}; for (const c in D[s]) o[c] = Math.round(D[s][c][i] / 1e6); const order = s === "CD" ? SUMS.CD : [...SUMS[s]].reverse();
+  for (const [t, ch] of order) { if (!(t in o)) continue; const k = ch.filter(([c]) => c in o); if (!k.length || Math.abs(D[s][t][i] - k.reduce((a, [c, g]) => a + g * D[s][c][i], 0)) > tol) continue;
+    let d = o[t] - k.reduce((a, [c, g]) => a + g * o[c], 0); const sg = Math.sign(d); if (!d) continue;
+    k.filter(([c]) => D[s][c][i] && Math.abs(D[s][c][i]) > 1e6).map(([c, g]) => ({ c, g, e: (g * (D[s][c][i] / 1e6 - o[c])) * sg })).sort((a, b) => b.e - a.e).forEach((x) => { if (d) { o[x.c] += sg * x.g; d -= sg; } }); }
+  return o;
+}
 // ghi số vào sheet chiết xuất. opt: {year, over, blank}
 function fill(B, D, opt) {
   const fx = fixBook(B), S = B.sh[MAIN], log = [], vs = []; if (fx.length && !opt.blank) log.push("Đã sửa công thức sai có sẵn trong file Excel: " + fx.filter((x) => !x.startsWith(MAIN)).join(", ") + (fx.some((x) => x.startsWith(MAIN)) ? "; các dòng mã 200, 220 và LCTT mã 40 ở sheet " + MAIN : "") + "."); let ys = years(B); const N = opt.year, yn = N - 1;
@@ -3147,7 +3158,7 @@ function fill(B, D, opt) {
   const ix = ys.indexOf(N); if (ix < 0) throw new Error("File Excel không có cột Năm " + N + ".");
   if (ix === 0 && B.sh["Du lieu"]) setC(B.sh["Du lieu"], "B1", { v: N });
   const col = YC[ix], pc = ix + 1 < YC.length && ys[ix + 1] === yn ? YC[ix + 1] : null;
-  const wr = (c, i) => { let n = 0; for (const x of ROWS) { const f = FML[x.r]; if (!has(D, x.s) && !f) continue; if (f) { if (has(D, x.s) || opt.blank) setC(S, c + x.r, { f: f.replaceAll("{c}", c), v: 0 }); } else if (x.c) { const q = V(D, x.s, x.c, i); setC(S, c + x.r, { v: x.s === "KQ" && (x.c === "70" || x.c === "71") ? q : Math.round(q / 1e6) }); n++; } } return n; };
+  const wr = (c, i) => { let n = 0; const mm = {}; for (const s of ["CD", "KQ", "TT", "GT"]) mm[s] = has(D, s) ? million(D, s, i, opt.tol || 3) : {}; for (const x of ROWS) { const f = FML[x.r]; if (!has(D, x.s) && !f) continue; if (f) { if (has(D, x.s) || opt.blank) setC(S, c + x.r, { f: f.replaceAll("{c}", c), v: 0 }); } else if (x.c) { const q = V(D, x.s, x.c, i); setC(S, c + x.r, { v: x.s === "KQ" && (x.c === "70" || x.c === "71") ? q : mm[x.s][x.c] ?? Math.round(q / 1e6) }); n++; } } return n; };
   wr(col, 0);
   let prev = "none";
   if (pc) { const had = Math.abs(val(B, MAIN, pc + 8)) + Math.abs(val(B, MAIN, pc + 126)) > 0;
@@ -3264,7 +3275,7 @@ async function start(none = []) {
   for (const s of ["CD", "KQ", "TT", "GT"]) { if (BC.has(A.sec, s)) sec[s] = structuredClone(A.sec[s]); else if (same && BC.has(O.sec, s) && !(s === "TT" && BC.has(A.sec, "GT")) && !(s === "GT" && BC.has(A.sec, "TT"))) { sec[s] = structuredClone(O.sec[s]); notes.push({ CD: "CĐKT", KQ: "KQKD", TT: "LCTT", GT: "LCTT" }[s] + " lấy từ " + NAME[oth] + " vì " + NAME[pri] + " không có."); } else sec[s] = {}; }
   none.forEach((n) => notes.push("Không đọc được bảng số trong " + n + "."));
   if (!BC.has(sec, "CD")) notes.push("Chưa đọc được Bảng cân đối kế toán."); if (!BC.has(sec, "KQ")) notes.push("Chưa đọc được Báo cáo kết quả kinh doanh."); if (!BC.has(sec, "TT") && !BC.has(sec, "GT")) notes.push("Không có Báo cáo lưu chuyển tiền tệ.");
-  for (const k in SRC) { SRC[k].warn.forEach((w) => notes.push(NAME[k] + ": " + w)); if (SRC[k].unitGuess) notes.push(NAME[k] + ": không thấy ghi đơn vị tính, hệ thống hiểu là " + (SRC[k].unit === 1 ? "đồng" : "triệu đồng") + "."); }
+  for (const k in SRC) { SRC[k].warn.forEach((w) => notes.push(NAME[k] + ": " + w)); [...new Set(SRC[k].lost)].slice(0, 8).forEach((w) => notes.push(NAME[k] + ", dòng có số nhưng không nhận ra mã số, chưa nhập: " + w)); if (SRC[k].unitGuess) notes.push(NAME[k] + ": không thấy ghi đơn vị tính, hệ thống hiểu là " + (SRC[k].unit === 1 ? "đồng" : "triệu đồng") + "."); }
   cur = { D: sec, year: y, tol: Math.max(A.tol, 3), notes, oth: same ? O : null, ok: oth }; edited = false; more = false;
   await run(); msg(""); D("bcOut").classList.remove("hide"); D("bcBan").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth", block: "start" });
 }
@@ -3272,10 +3283,11 @@ async function run() {
   await k2Lib("jszip");
   const blank = !xlsxIn, src = xlsxIn || Uint8Array.from(atob(D("bcBlank").textContent.trim()), (c) => c.charCodeAt(0));
   book = await BC.openBook(src); if (!BC.valid(book)) throw new Error("file Excel đang có không đúng mẫu (thiếu sheet “Bao cao chiet xuat” hoặc đã đổi dòng)");
-  const r = BC.fill(book, cur.D, { year: cur.year, over: D("bcOver").checked, blank }); cur.r = r;
+  const r = BC.fill(book, cur.D, { year: cur.year, over: D("bcOver").checked, blank, tol: cur.tol }); cur.r = r;
   cur.ck = BC.checks(cur.D, cur.tol, [cur.year, cur.year - 1]); cur.df = cur.oth ? BC.diff(cur.D, cur.oth.sec, Math.max(cur.tol, cur.oth.tol, cur.oth.unit > 1 || SRC[pri].unit > 1 ? 1e6 : 0)) : [];
   cur.tb = BC.trial(SRC[pri], cur.D, [cur.year, cur.year - 1]);
-  const t = BC.val(book, BC.MAIN, r.col + 8), n = BC.val(book, BC.MAIN, r.col + 72); cur.x = { t, n, d: t - n };
+  const t = BC.val(book, BC.MAIN, r.col + 8), n = BC.val(book, BC.MAIN, r.col + 72); cur.x = { t, n, d: t - n }; cur.rp = [];
+  for (const i of [0, 1]) { const c = i ? r.pc : r.col; if (!c || (i && r.prev !== "ghi")) continue; for (const [m, w, nm] of [["270", 8, "Tổng tài sản"], ["440", 72, "Tổng nguồn vốn"]]) if (cur.D.CD[m]) { const a = Math.round(cur.D.CD[m][i] / 1e6), b = BC.val(book, BC.MAIN, c + w); if (a !== b) cur.rp.push({ m, nm, y: cur.year - i, i, a, b }); } }
   cur.text = analyse(); draw(); bytes = null;
 }
 
@@ -3304,12 +3316,13 @@ function analyse() {
 
 /* ---- hiển thị ---- */
 const fails = () => cur.ck.filter((c) => !c.ok);
-const bal = () => { const c = cur.ck.filter((c) => c.g === "can"); return c.length ? c.every((x) => x.ok) && Math.abs(cur.x.d) <= 5 : null; };
+const bal = () => { const c = cur.ck.filter((c) => c.g === "can"); return c.length ? c.every((x) => x.ok) && Math.abs(cur.x.d) <= 1 && !cur.rp.length : null; };
 function items() { // danh sách cảnh báo dùng chung cho màn hình và Excel
   const L = [], f = (x) => money(x) + " đ";
   cur.ck.filter((c) => c.g === "can").forEach((c) => L.push({ ok: c.ok, t: c.t + " – năm " + c.y, a: c.a, b: c.b, d: c.d, x: f(c.a) + " và " + f(c.b) + (c.ok ? "" : ", lệch " + f(c.d)) }));
-  if (Math.abs(cur.x.d) > 5) L.push({ ok: false, t: "Số chi tiết nhập vào Excel làm tài sản và nguồn vốn lệch " + nf.format(Math.abs(cur.x.d)) + " triệu đồng", x: "Nguyên nhân thường nằm ở dòng tổng khác cộng chi tiết bên dưới" });
-  cur.ck.filter((c) => c.g !== "can" && !c.ok).forEach((c) => L.push({ ok: false, t: (c.g === "cong" ? c.t + ": tổng khác cộng chi tiết" : c.t) + " – năm " + c.y, a: c.a, b: c.b, d: c.d, x: f(c.a) + " và " + f(c.b) + ", lệch " + f(c.d) }));
+  cur.rp.forEach((p) => { const g = fails().filter((c) => c.g === "cong" && c.y === p.y && /^Mã /.test(c.t)).filter((c) => { const k = +/^Mã (\d+)/.exec(c.t)[1]; return p.m === "270" ? k < 300 : k >= 300; }); L.push({ ok: false, t: p.nm + " trên Excel khác báo cáo – năm " + p.y, x: "Báo cáo " + nf.format(p.a) + "; Excel " + nf.format(p.b) + "; lệch " + nf.format(p.b - p.a) + " triệu đồng. Excel cộng từ các dòng chi tiết" + (g.length ? ", cần xem lại nhóm " + g.map((c) => c.t.replace(/ –.*/, "").toLowerCase()).join(", ") : "") + "." }); });
+  if (!cur.rp.length && Math.abs(cur.x.d) > 5) L.push({ ok: false, t: "Số chi tiết nhập vào Excel làm tài sản và nguồn vốn lệch " + nf.format(Math.abs(cur.x.d)) + " triệu đồng", x: "Nguyên nhân thường nằm ở dòng tổng khác cộng chi tiết bên dưới" });
+  cur.ck.filter((c) => c.g !== "can" && !c.ok).forEach((c) => L.push({ ok: false, t: (c.g === "cong" ? c.t + ": tổng khác cộng chi tiết" : c.t) + " – năm " + c.y, a: c.a, b: c.b, d: c.d, x: (c.g === "cong" ? "Số tổng " + f(c.a) + ", cộng chi tiết " + f(c.b) : f(c.a) + " và " + f(c.b)) + ", lệch " + f(c.d) }));
   const n = cur.ck.filter((c) => c.g !== "can"), g = n.filter((c) => c.ok).length; if (n.length) L.push({ ok: g === n.length, sum: 1, t: g + "/" + n.length + " phép cộng và liên kết giữa các báo cáo đã khớp", x: "" });
   if (cur.tb.length) { const q = cur.tb.filter((c) => !c.ok), w = (i) => i ? "đầu năm " : "cuối năm "; for (const i of [0, 1]) { const z = q.filter((c) => c.i === i), n = cur.tb.filter((c) => c.i === i).length; L.push({ ok: !z.length, sum: 1, t: z.length ? "CĐKT khác bảng cân đối tài khoản ở " + z.length + "/" + n + " chỉ tiêu " + w(i) + cur.year : "CĐKT khớp bảng cân đối tài khoản, số " + w(i) + cur.year, x: z.length ? "Đề nghị khách hàng giải trình" : "" }); z.forEach((c) => L.push({ ok: false, df: 1, t: c.t + " – " + w(i) + cur.year, a: c.a, b: c.b, d: c.d, x: "CĐKT " + f(c.a) + "; bảng tài khoản " + f(c.b) + "; lệch " + f(c.d) })); } }
   if (cur.oth) { if (!cur.df.length) L.push({ ok: true, t: "BCTC Thuế và BCTC Kiểm toán khớp nhau", x: "" }); else { L.push({ ok: false, sum: 1, t: "BCTC Thuế và Kiểm toán khác nhau ở " + cur.df.length + " số", x: "Excel đang lấy số " + NAME[pri] }); cur.df.forEach((d) => L.push({ ok: false, df: 1, t: ({ CD: "CĐKT", KQ: "KQKD", TT: "LCTT", GT: "LCTT" })[d.s] + " mã " + d.c + " – " + d.n.replace(/\s*[({].*/, "").replace("TẢI SẢN", "TÀI SẢN") + " – năm " + (cur.year - d.i), a: d.a, b: d.b, d: d.a - d.b, x: NAME[pri] + " " + f(d.a) + "; " + NAME[cur.ok] + " " + f(d.b) })); } }
