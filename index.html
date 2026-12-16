@@ -686,6 +686,16 @@ footer{color:#f3cdd2!important}
 </div>
 </div>
 
+<script>
+/* Thư viện: lấy bản đặt cùng link GitHub trước (mạng cơ quan có thể chặn máy chủ ngoài), không có mới dùng máy chủ ngoài */
+(() => { const J = "https://cdn.jsdelivr.net/npm/", C = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/", here = (p) => new URL("lib/" + p, location.href).href, done = {};
+const L = { jszip: ["jszip.min.js", J + "jszip@3.10.1/dist/jszip.min.js"], docx: ["docx-preview.min.js", J + "docx-preview@0.3.5/dist/docx-preview.min.js"], xlsx: ["xlsx.full.min.js", J + "xlsx@0.18.5/dist/xlsx.full.min.js"], pdf: ["pdf.min.js", C + "pdf.min.js"], tess: ["tess/tesseract.min.js", J + "tesseract.js@5.1.1/dist/tesseract.min.js"] };
+const add = (u) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = u; s.onload = () => ok(u); s.onerror = () => { s.remove(); no(new Error("x")); }; document.head.append(s); });
+window.k2Lib = (n) => done[n] || (done[n] = add(here(L[n][0])).then(() => true, () => add(L[n][1]).then(() => false)).catch(() => { delete done[n]; throw new Error("không tải được bộ đọc (" + n + "). Tải lại trang, nếu vẫn lỗi hãy thử mạng khác"); }));
+window.k2Pdf = async () => { const own = await k2Lib("pdf"); pdfjsLib.GlobalWorkerOptions.workerSrc = own ? here("pdf.worker.min.js") : C + "pdf.worker.min.js"; };
+window.k2Ocr = async (o) => { const own = await k2Lib("tess"); return Tesseract.createWorker("vie", 1, own ? Object.assign({ workerPath: here("tess/worker.min.js"), corePath: here("tess"), langPath: here("tess"), gzip: false, workerBlobURL: false }, o) : o); };
+})();
+</script>
 <footer>Công cụ hỗ trợ nội bộ do tập thể cán bộ phòng KHƯT 2 xây dựng, không phải ứng dụng chính thức của ngân hàng. Dữ liệu chỉ xử lý trên máy của bạn, không lưu và không gửi đi đâu.<br>Phiên bản 1.8.0.6<br>Mọi đóng góp, góp ý xin vui lòng gửi về Nguyễn Duy Linh, email <a href="mailto:linhnd46@bidv.com.vn" style="color:inherit">linhnd46@bidv.com.vn</a><div class="sig">hica</div></footer>
 </main>
 
@@ -1179,8 +1189,8 @@ async function pvOpen() {
   exClose(); $("pvName").textContent = f.name; $("pv").classList.remove("hide"); document.body.style.overflow = "hidden";
   const box = $("pvBody"); box.innerHTML = '<div class="pv-msg">Đang mở bản xem trước…</div>';
   try {
-    if (!window.JSZip) await dnLoadScript("https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js");
-    if (!(window.docx && window.docx.renderAsync)) await dnLoadScript("https://cdn.jsdelivr.net/npm/docx-preview@0.3.5/dist/docx-preview.min.js");
+    if (!window.JSZip) await k2Lib("jszip");
+    if (!(window.docx && window.docx.renderAsync)) await k2Lib("docx");
     if (lastFile !== f || $("pv").classList.contains("hide")) return;
     const out = document.createElement("div");
     PV.z = 1;
@@ -2189,8 +2199,8 @@ let OCR_Q = Promise.resolve(), OCR_LOG = null;
 const ocrRun = (fn) => { const p = OCR_Q.then(fn, fn); OCR_Q = p.catch(() => {}); return p; };
 async function ocrWorker(log) {
   OCR_LOG = log || null;
-  if (!window.Tesseract) await dnLoadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js");
-  if (!DN.ocrP) DN.ocrP = Tesseract.createWorker("vie", 1, { logger: (m) => { if (OCR_LOG && m && m.status && /load|init/i.test(m.status)) OCR_LOG("Đang tải bộ đọc chữ tiếng Việt (lần đầu ~10MB)… " + Math.round((m.progress || 0) * 100) + "%"); } })
+  if (!window.Tesseract) await k2Lib("tess");
+  if (!DN.ocrP) DN.ocrP = k2Ocr({ logger: (m) => { if (OCR_LOG && m && m.status && /load|init/i.test(m.status)) OCR_LOG("Đang tải bộ đọc chữ tiếng Việt (lần đầu ~10MB)… " + Math.round((m.progress || 0) * 100) + "%"); } })
     .then((w) => (DN.ocr = w)).catch((e) => { DN.ocrP = null; throw e; });
   return DN.ocrP;
 }
@@ -2636,7 +2646,7 @@ function lsPick(i) { $("lsTerm").value = i; $("lsRate").value = String(LS_REF[i]
 })();
 
 function homeNav(t) {
-  const k = t === "dh" ? "dh" : t === "home" ? "home" : t === "ls" ? "ls" : t === "fx" ? "fx" : t === "mtk" ? "mtk" : t === "calc" ? "calc" : "cc";
+  const k = t === "dh" ? "dh" : t === "home" ? "home" : t === "ls" ? "ls" : t === "fx" ? "fx" : t === "mtk" ? "mtk" : t === "calc" ? "calc" : t === "bctc" ? "bctc" : "cc";
   document.querySelectorAll("#ccMode button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.m === t));
   document.querySelectorAll(".bnav button").forEach((b) => { if (b.dataset.nav === k) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
 }
@@ -2931,7 +2941,18 @@ function page(S, lines, W) {
   let ck = null, cb = 0; Object.keys(cx).forEach((k) => { const v = cx[k] + (cx[+k + 1] || 0) + (cx[+k - 1] || 0); if (v > cb) { cb = v; ck = +k; } });
   if (cb < 3) { let h = ""; txt.forEach((n) => { if (n.length < 90) h = SEC(n) || h; }); if (h) S.st.cur = h; return 0; }
   const near = (w) => Math.abs((w.x0 + w.x1) / 2 / K - ck) <= 2;
+  // mã số bị dính thuyết minh hoặc nhận nhầm chữ O/l thành số
+  if (S.ocr) lines.forEach((l) => l.forEach((w, j) => { if (!j || !near({ x0: w.x0, x1: w.x0 + (w.h || 20) * 2 })) return; let m = /^([\dOolI]{2,3}[ab]?)(?:[.,;:]\d{0,2})?$/.exec(w.s); if (m) { const c = m[1].replace(/[Oo]/g, "0").replace(/[lI]/g, "1"); if (c !== w.s && anyCode(c)) { w.s = c; w.x1 = Math.min(w.x1, w.x0 + (w.h || 20) * 2); } } }));
   const rows = lines.map((l) => { const i = l.findIndex((w, j) => near(w) && /^[^\dA-Za-z]*\d{2,3}[ab]?[^\dA-Za-z]*$/i.test(w.s) && anyCode(clean(w).toLowerCase()) && (j || l.length > 1)); return i < 0 ? null : { code: clean(l[i]).toLowerCase(), label: l.slice(0, i).map((w) => w.s).join(" "), rest: l.slice(i + 1), first: i === 0, more: i === 0 ? "" : "" }; });
+  // bản scan: mã số trong mỗi bảng luôn tăng dần; mã đọc lệch thứ tự được đối chiếu lại theo tên chỉ tiêu
+  if (S.ocr && !S.t133) { const nv = (c) => parseInt(c, 10) + (/a$/.test(c) ? .1 : /b$/.test(c) ? .2 : 0); let seg = [], h = S.st.cur;
+    const flush = () => { const q = seg; seg = []; const wide = q.filter((r) => r.code.length >= 3).length > q.length / 2, sec = wide ? "CD" : h === "KQ" ? "KQ" : h === "LC" ? S.st.lc || (q.some((r) => /LOI NHUAN TRUOC/.test(nrm(r.label))) ? "GT" : "TT") : "KQ"; if (q.length < 3) return;
+      const sm = q.map((r) => { const x = byCode[sec][r.code]; return x ? dice(lbl(r.label).replace(/^\d+ /, ""), x.l) : 0; }), L = q.map((r, i) => 1 + sm[i]), P = q.map(() => -1);
+      for (let i = 0; i < q.length; i++) for (let j = 0; j < i; j++) if (!(wide && q[j].code.length < 3) && nv(q[j].code) < nv(q[i].code) && L[j] + 1 + sm[i] > L[i]) { L[i] = L[j] + 1 + sm[i]; P[i] = j; }
+      if (wide) q.forEach((r, i) => { if (r.code.length < 3) L[i] = -1; }); const keep = new Set(); for (let i = L.indexOf(Math.max(...L)); i >= 0; i = P[i]) keep.add(i);
+      let lo = -1; q.forEach((r, i) => { if (keep.has(i)) { lo = nv(r.code); return; } if (sm[i] >= .9) return; let hi = 1e9; for (let k = i + 1; k < q.length; k++) if (keep.has(k)) { hi = nv(q[k].code); break; }
+        const z = lbl(r.label).replace(/^\d+ /, ""); let b = null, bs = .6; ROWS.forEach((x) => { if (x.s === sec && x.c && nv(x.c) > lo && nv(x.c) < hi) { const d = dice(z, x.l); if (d > bs) { bs = d; b = x; } } }); if (b) { r.code = b.c; lo = nv(b.c); } else { const t = rows.indexOf(r); if (t >= 0) rows[t] = null; } }); };
+    rows.forEach((r, i) => { if (r) seg.push(r); else if (txt[i].length < 110 && SEC(txt[i]) && SEC(txt[i]) !== h) { flush(); h = SEC(txt[i]); } }); flush(); }
   // cột giá trị: gom theo mép phải của các số lớn
   const R = []; rows.forEach((r) => r && r.rest.forEach((w) => { if (numRe.test(w.s) && isBig(w.s)) R.push(w); })); R.sort((a, b) => a.x1 - b.x1);
   const cl = []; R.forEach((w) => { const q = cl[cl.length - 1]; if (q && w.x1 - q.x < W * .05) { q.x = w.x1; q.n++; q.l = Math.min(q.l, w.x0); } else cl.push({ x: w.x1, n: 1, l: w.x0 }); });
@@ -2945,7 +2966,10 @@ function page(S, lines, W) {
   const guess = () => { const n3 = [...codes].filter((c) => c.length >= 3).length; if (n3 >= 4) return "CD"; if (codes.has("11") && codes.has("22") && (codes.has("51") || codes.has("60"))) return "KQ"; if ((codes.has("33") || codes.has("34")) && codes.has("21") || codes.has("70") && codes.has("61")) return "LC"; return ""; };
   let headSeen = false;
   lines.forEach((l, i) => {
-    const n = txt[i], r = rows[i];
+    const n = txt[i]; let r = rows[i];
+    // mất mã số: nhận dòng theo tên chỉ tiêu
+    if (!r && S.ocr && S.st.cur && !S.t133) { const nb = l.filter((w) => w.x0 > (ck + 1) * K && numRe.test(w.s) && isBig(w.s)), tx = l.filter((w) => w.x1 < (ck - 1) * K).map((w) => w.s).join(" "), z = lbl(tx).replace(/^\d+ /, ""), sc = S.st.cur === "LC" ? S.st.lc || "TT" : S.st.cur;
+      if (nb.length && z.length > 8) { let b = null, bs = .84; ROWS.forEach((x) => { if (x.s === sc && x.c && !S.sec[sc][x.c]) { const d = dice(z, x.l); if (d > bs) { bs = d; b = x; } } }); if (b) r = { code: b.c, label: tx, rest: l.filter((w) => w.x0 > (ck + 1) * K) }; } }
     if (!r) {
       if (n.length < 110) { const h = SEC(n); if (h && !/THUYET MINH|\. ?\. ?\./.test(n)) { if (h !== S.st.cur) S.st.swap = false; S.st.cur = h; headSeen = true; } }
       if (/TRUC TIEP/.test(n) && S.st.cur === "LC") S.st.lc = "TT"; if (/GIAN TIEP/.test(n) && S.st.cur === "LC") S.st.lc = "GT";
@@ -2963,7 +2987,7 @@ function page(S, lines, W) {
     if (sec === "LC" && !S.st.lc) { const z = lbl(lb); if (/LOI NHUAN/.test(z)) S.st.lc = "GT"; else if (/TIEN THU|TIEN CHI/.test(z)) S.st.lc = "TT"; }
     if (cols.length === 1) v[1] = v[1] ?? null;
     if (S.st.swap) v.reverse();
-    const ms = v.map((x) => x === null); if (put(S, sec, r.code, lb, v[0] ?? 0, v[1] ?? 0)) { got++; if (S.ocr && cols.length === 2) ms.forEach((x, q) => { if (x) S.miss.push([sec === "LC" ? S.st.lc || "TT" : sec, r.code, q]); }); }
+    if (S.ocr && (S.unit || 1) === 1) v.forEach((x, q) => { if (x && Math.abs(x) < 10) v[q] = null; }); const ms = v.map((x) => x === null); if (put(S, sec, r.code, lb, v[0] ?? 0, v[1] ?? 0)) { got++; if (S.ocr && cols.length === 2) ms.forEach((x, q) => { if (x) S.miss.push([sec === "LC" ? S.st.lc || "TT" : sec, r.code, q]); }); }
     if (sec !== "CD") S.st.cur = sec;
   });
   const L = S.st.lc || "TT"; if (S.sec[L]["70"] && Object.keys(S.sec.CD).length > 10 && Object.keys(S.sec.KQ).length > 5) S.st.done = true;
@@ -3158,14 +3182,13 @@ async function saveBook(B, rep) {
 return { ROWS, byCode, SUMS, FML, YC, MAIN, nrm, isTot, newSrc, page, direct, finish, checks, trial, diff, has, V, openBook, valid, years, val, fill, fixBook, calc, saveBook, num };
 })();
 (() => {
-const D = (id) => document.getElementById(id), CDN = "https://cdn.jsdelivr.net/npm/", XM = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+const D = (id) => document.getElementById(id), XM = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 const F = { T: [], K: [], X: [] }, NAME = { T: "BCTC Thuế", K: "BCTC Kiểm toán" };
 let SRC = {}, cur = null, pri = "K", tab = "CD", all = false, AI = null, DL = null, book = null, bytes = null, xlsxIn = null, demo = false, edited = false, more = false;
 const nf = new Intl.NumberFormat("vi-VN"), money = (v) => v < 0 ? "(" + nf.format(Math.abs(Math.round(v))) + ")" : nf.format(Math.round(v));
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 const msg = (t, k) => { D("bcMsg").textContent = t || ""; D("bcMsg").className = "bc-msg" + (t ? " " + (k || "i") : ""); };
 const errT = (e) => (e && e.message) || String(e);
-const lib = {}; const load = (u) => lib[u] || (lib[u] = new Promise((ok, no) => { const s = document.createElement("script"); s.src = u; s.onload = ok; s.onerror = () => { delete lib[u]; no(new Error("không tải được thư viện, kiểm tra kết nối mạng")); }; document.head.appendChild(s); }));
 (function cap(n) { if (!(window.claude && window.claude.use)) { if (n < 30) setTimeout(() => cap(n + 1), 300); return; }
   window.claude.use("sample").then(async (s) => { if (!s) return; const l = await s.limits().catch(() => null); if (l && l.images) AI = s; }).catch(() => {});
   window.claude.use("downloads").then((d) => { DL = d; }).catch(() => {}); })(0);
@@ -3181,8 +3204,7 @@ Chỉ trả về JSON: {"trang":[{"bao_cao":"CDKT|KQKD|LCTT_TT|LCTT_GT|KHAC","do
 Quy tắc: theo đúng thứ tự ảnh, mỗi ảnh một phần tử. LCTT_TT = trực tiếp, LCTT_GT = gián tiếp. Trang bìa, ý kiến kiểm toán, thuyết minh: bao_cao "KHAC", dong rỗng. Chép mọi dòng có mã số. Chép nguyên văn con số, giữ dấu chấm phân cách và dấu ngoặc đơn của số âm; ô trống hoặc gạch ngang ghi "0". Cột thứ ba luôn là năm nay, cột thứ tư là năm trước dù báo cáo xếp ngược. Không tự tính, không đoán; chữ số không đọc rõ thì để "".`;
 let ocrW = null;
 async function ocr(cv, log) {
-  await load(CDN + "tesseract.js@5.1.1/dist/tesseract.min.js");
-  if (!ocrW) ocrW = await Tesseract.createWorker("vie", 1, { logger: (m) => { if (/load/i.test(m.status || "")) log("Đang tải bộ đọc chữ tiếng Việt, lần đầu khoảng 10MB… " + Math.round((m.progress || 0) * 100) + "%"); } });
+    if (!ocrW) ocrW = await k2Ocr({ logger: (m) => { if (/load/i.test(m.status || "")) log("Đang tải bộ đọc chữ tiếng Việt, lần đầu khoảng 10MB… " + Math.round((m.progress || 0) * 100) + "%"); } });
   await ocrW.setParameters({ tessedit_pageseg_mode: "6", preserve_interword_spaces: "1" });
   const { data } = await ocrW.recognize(cv);
   // gom từ thành dòng theo toạ độ (trang chụp hơi nghiêng vẫn đúng dòng)
@@ -3202,7 +3224,7 @@ async function readImages(S, gets, log) {
   for (let i = 0; i < gets.length && !S.st.done; i++) { log("đang nhận dạng trang " + (i + 1) + "/" + gets.length + " (10–30 giây mỗi trang)"); const cv = await gets[i](); BC.page(S, await ocr(cv, log), cv.width); cv.width = cv.height = 0; }
 }
 async function readPdf(S, buf, pg, log) {
-  await load("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"); pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  await k2Pdf();
   const doc = await pdfjsLib.getDocument({ data: buf }).promise, ps = range(pg, doc.numPages), scan = []; let got = 0;
   for (const n of ps) { log("đang đọc trang " + n + "/" + doc.numPages); const p = await doc.getPage(n), vp = p.getViewport({ scale: 1 }), tc = await p.getTextContent(), it = [];
     for (const t of tc.items) { if (!t.str.trim()) continue; const m = pdfjsLib.Util.transform(vp.transform, t.transform), h = Math.hypot(m[2], m[3]) || 10, w = t.width, k = t.str.length; const re = /\S+/g; let q; while ((q = re.exec(t.str))) it.push({ s: q[0], x0: m[4] + w * q.index / k, x1: m[4] + w * (q.index + q[0].length) / k, y: m[5], h }); }
@@ -3213,7 +3235,7 @@ async function readPdf(S, buf, pg, log) {
   await readImages(S, re.map((n) => async () => { const p = await doc.getPage(n), v = p.getViewport({ scale: 1 }), vp = p.getViewport({ scale: (AI ? 1500 : 2000) / v.width }), c = el("canvas"); c.width = vp.width; c.height = vp.height; const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); await p.render({ canvasContext: x, viewport: vp }).promise; return c; }), log);
 }
 async function readXls(S, buf, log) {
-  log("đang đọc Excel"); await load(CDN + "xlsx@0.18.5/dist/xlsx.full.min.js"); const wb = XLSX.read(buf, { type: "array" });
+  log("đang đọc Excel"); await k2Lib("xlsx"); const wb = XLSX.read(buf, { type: "array" });
   for (const n of wb.SheetNames) { const a = XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: "" }); if (!a.length) continue;
     const W = Math.max(...a.map((r) => r.length)) * 100; S.st.done = false;
     BC.page(S, [[{ s: n, x0: 0, x1: 1, h: 1 }]].concat(a.map((r) => r.flatMap((v, i) => { if (v === "" || v === null) return []; if (typeof v === "number") { const t = String(Math.round(v)); return [{ s: v < 0 ? "(" + t.slice(1) + ")" : t, x0: i * 100 + 60, x1: i * 100 + 90, h: 1 }]; } const t = String(v).trim(); return /\s/.test(t) ? t.split(/\s+/).map((s, j, q) => ({ s, x0: i * 100 + 5 + j * 80 / q.length, x1: i * 100 + 5 + (j + .9) * 80 / q.length, h: .1 })) : [{ s: t, x0: i * 100 + 60, x1: i * 100 + 90, h: 1 }]; }))), W); }
@@ -3247,7 +3269,7 @@ async function start(none = []) {
   await run(); msg(""); D("bcOut").classList.remove("hide"); D("bcBan").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth", block: "start" });
 }
 async function run() {
-  await load(CDN + "jszip@3.10.1/dist/jszip.min.js");
+  await k2Lib("jszip");
   const blank = !xlsxIn, src = xlsxIn || Uint8Array.from(atob(D("bcBlank").textContent.trim()), (c) => c.charCodeAt(0));
   book = await BC.openBook(src); if (!BC.valid(book)) throw new Error("file Excel đang có không đúng mẫu (thiếu sheet “Bao cao chiet xuat” hoặc đã đổi dòng)");
   const r = BC.fill(book, cur.D, { year: cur.year, over: D("bcOver").checked, blank }); cur.r = r;
