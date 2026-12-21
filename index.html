@@ -368,6 +368,177 @@ footer{color:#f3cdd2!important}
 </style>
 </head>
 <body>
+<!-- ===== BIDV SPLASH: dán toàn bộ khối này ngay sau thẻ <body> của ứng dụng ===== -->
+<div id="bidv-splash" aria-label="Màn hình mở đầu: tàu BIDV chạy đến tháp BIDV" role="img">
+<style>
+#bidv-splash{position:fixed;inset:0;z-index:99999;background:#d7ecf2;overflow:hidden;transition:opacity .7s ease;font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+#bidv-splash.out{opacity:0;pointer-events:none}
+#bidv-splash svg{position:absolute;inset:0;width:100%;height:100%}
+#bidv-splash .far{animation:bs-far 6s cubic-bezier(.5,0,.18,1) .1s both}
+#bidv-splash .mid{animation:bs-mid 6s cubic-bezier(.5,0,.18,1) .1s both}
+#bidv-splash .near{animation:bs-near 6s cubic-bezier(.5,0,.18,1) .1s both}
+@keyframes bs-far{to{transform:translateX(-380px)}}
+@keyframes bs-mid{to{transform:translateX(-1500px)}}
+@keyframes bs-near{to{transform:translateX(-2600px)}}
+#bidv-splash .speed{animation:bs-speed 6s ease-out .1s both}
+@keyframes bs-speed{0%,10%{opacity:0}20%,60%{opacity:.9}85%,100%{opacity:0}}
+#bidv-splash .train{animation:bs-train 1.6s cubic-bezier(.2,.8,.3,1) both}
+@keyframes bs-train{from{transform:translateX(-1500px)}}
+#bidv-splash .bob{animation:bs-bob .22s ease-in-out 27 alternate}
+@keyframes bs-bob{to{transform:translateY(1.2px)}}
+#bidv-splash .wheel{transform-box:fill-box;transform-origin:center;animation:bs-spin .25s linear 24}
+@keyframes bs-spin{to{transform:rotate(360deg)}}
+#bidv-splash .lit{opacity:0;animation:bs-in .8s ease-out 5.9s forwards}
+#bidv-splash .glow{opacity:0;animation:bs-in 1s ease-out 6s forwards}
+@keyframes bs-in{to{opacity:1}}
+#bidv-splash .logo{transform-box:fill-box;transform-origin:center;animation:bs-pop .7s cubic-bezier(.2,.9,.3,1.5) 6s both}
+@keyframes bs-pop{50%{transform:scale(1.2)}}
+#bidv-splash .cap{position:absolute;left:0;right:0;top:max(30px,env(safe-area-inset-top));text-align:center;color:#fff;opacity:0;transform:translateY(-12px);animation:bs-cap .7s ease-out 6s forwards}
+@keyframes bs-cap{to{opacity:1;transform:none}}
+#bidv-splash .cap b{display:block;font-size:clamp(28px,7.5vw,48px);font-weight:900;color:#c8102e;line-height:1.05}
+#bidv-splash .cap span{display:inline-block;margin-top:8px;font-size:clamp(14px,3.6vw,19px);font-weight:700;background:#006b68;padding:6px 14px;border-radius:99px}
+#bidv-splash .bar{position:absolute;left:22%;right:22%;bottom:max(24px,env(safe-area-inset-bottom));height:5px;border-radius:3px;background:rgba(255,255,255,.45);overflow:hidden}
+#bidv-splash .bar i{display:block;height:100%;width:100%;background:#ffc20e;transform-origin:left;animation:bs-bar 7s linear both}
+@keyframes bs-bar{from{transform:scaleX(0)}}
+#bidv-splash button{position:absolute;right:14px;top:max(14px,env(safe-area-inset-top));border:0;border-radius:99px;padding:10px 16px;min-height:44px;background:rgba(0,60,60,.35);color:#fff;font-weight:600;font-size:14px;font-family:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){#bidv-splash *{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}}
+</style>
+<svg id="bs-svg" viewBox="0 0 600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+ <defs>
+  <linearGradient id="bs-sky" x1="0" y1="0" x2="0" y2="1">
+   <stop offset="0" stop-color="#bfe3ef"/><stop offset=".55" stop-color="#e3f1ee"/><stop offset=".8" stop-color="#fbe7bf"/><stop offset="1" stop-color="#f8d79a"/></linearGradient>
+  <linearGradient id="bs-glass" x1="0" y1="0" x2="1" y2="1">
+   <stop offset="0" stop-color="#3f86c9"/><stop offset=".5" stop-color="#7fbbe6"/><stop offset=".72" stop-color="#cde9f7"/><stop offset="1" stop-color="#5c9bd3"/></linearGradient>
+  <radialGradient id="bs-halo"><stop offset="0" stop-color="#ffe680" stop-opacity=".9"/><stop offset="1" stop-color="#ffc20e" stop-opacity="0"/></radialGradient>
+  <pattern id="bs-mull" width="9" height="20" patternUnits="userSpaceOnUse"><path d="M8.5 0V20M0 19.5H9" stroke="#1b5a4c" stroke-opacity=".5"/></pattern>
+  <pattern id="bs-mull2" width="6" height="20" patternUnits="userSpaceOnUse"><path d="M5.5 0V20M0 19.5H6" stroke="#2e6a5c" stroke-opacity=".4"/></pattern>
+  <pattern id="bs-fins" width="40" height="16" patternUnits="userSpaceOnUse"><path d="M0 15H40" stroke="#1d4f45" stroke-width="2.4"/></pattern>
+ </defs>
+ <rect x="-3000" width="7000" height="1000" fill="url(#bs-sky)"/>
+ <circle cx="470" cy="300" r="46" fill="#fff3c4"/>
+ <g fill="#fff" opacity=".85"><ellipse cx="140" cy="170" rx="70" ry="18"/><ellipse cx="180" cy="152" rx="40" ry="18"/><ellipse cx="420" cy="110" rx="60" ry="14"/></g>
+ <g class="far" id="bs-far"></g>
+ <g class="mid" id="bs-mid">
+  <!-- BIDV tower (end of journey) -->
+  <g transform="translate(1500 0)">
+   <polygon points="300,215 340,190 340,840 300,840" fill="#eef6f8"/>
+   <polygon points="300,215 340,190 340,840 300,840" fill="url(#bs-mull2)"/>
+   <rect x="340" y="190" width="140" height="650" fill="url(#bs-glass)"/>
+   <rect x="340" y="190" width="140" height="650" fill="url(#bs-mull)"/>
+   <rect x="480" y="265" width="44" height="575" fill="#5f9fd2"/>
+   <rect x="480" y="265" width="44" height="575" fill="url(#bs-fins)"/>
+   <path d="M300 215 340 190 480 190M340 190V840M480 190V840M480 265H524V840" stroke="#1b5a4c" stroke-width="3" fill="none"/>
+   <g class="lit" fill="#ffd95a">
+    <rect x="352" y="240" width="7" height="13"/><rect x="379" y="280" width="7" height="13"/><rect x="415" y="260" width="7" height="13"/><rect x="451" y="320" width="7" height="13"/>
+    <rect x="361" y="380" width="7" height="13"/><rect x="433" y="400" width="7" height="13"/><rect x="397" y="460" width="7" height="13"/><rect x="460" y="500" width="7" height="13"/>
+    <rect x="352" y="560" width="7" height="13"/><rect x="424" y="580" width="7" height="13"/><rect x="388" y="640" width="7" height="13"/><rect x="451" y="680" width="7" height="13"/>
+    <rect x="370" y="720" width="7" height="13"/><rect x="406" y="340" width="7" height="13"/><rect x="490" y="420" width="26" height="5"/><rect x="490" y="580" width="26" height="5"/>
+   </g>
+   <rect x="290" y="840" width="244" height="50" fill="#2c3f3d"/>
+   <rect x="380" y="852" width="62" height="38" fill="#d8eef4"/>
+   <circle class="glow" cx="420" cy="160" r="95" fill="url(#bs-halo)"/>
+   <g class="logo">
+    <text x="404" y="178" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="40" fill="#0a6a5a">BIDV</text>
+    <g transform="translate(466 162)" fill="#ffc20e"><circle cx="0" cy="-9" r="7"/><circle cx="8.6" cy="-2.8" r="7"/><circle cx="5.3" cy="7.3" r="7"/><circle cx="-5.3" cy="7.3" r="7"/><circle cx="-8.6" cy="-2.8" r="7"/><circle r="4.5" fill="#c8102e"/></g>
+   </g>
+  </g>
+ </g>
+ <!-- viaduct deck (static) -->
+ <rect x="-3000" y="905" width="7000" height="16" fill="#e9dcc6"/>
+ <rect x="-3000" y="900" width="7000" height="5" fill="#7c6f62"/>
+ <rect x="-3000" y="921" width="7000" height="79" fill="#c9b59a"/>
+ <!-- train -->
+ <defs>
+  <linearGradient id="bs-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#eef3f6"/><stop offset=".8" stop-color="#cfdbe2"/><stop offset="1" stop-color="#aebdc6"/></linearGradient>
+  <linearGradient id="bs-win" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c5f86"/><stop offset=".5" stop-color="#0f2d47"/><stop offset="1" stop-color="#081a2b"/></linearGradient>
+  <linearGradient id="bs-skirt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00857f"/><stop offset="1" stop-color="#004f4c"/></linearGradient>
+  <linearGradient id="bs-shine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <radialGradient id="bs-beam" cx="0" cy=".5" r="1"><stop offset="0" stop-color="#fffbd6" stop-opacity=".85"/><stop offset="1" stop-color="#fffbd6" stop-opacity="0"/></radialGradient>
+  <clipPath id="bs-tclip"><path id="bs-tshape" d="M44 834H148V896H6Q-2 896 1 886C6 864 22 840 44 834ZM152 834H302V896H152ZM306 834H426C470 834 506 846 530 868C540 877 543 886 537 892Q533 896 522 896H306Z"/></clipPath>
+ </defs>
+ <g class="speed" stroke="#fff" stroke-linecap="round" opacity="0"><path d="M-40 846H-4M-60 870H-8M-30 888H-6" stroke-width="2.5"/></g>
+ <g class="train"><g class="bob"><g transform="translate(6 0)">
+  <ellipse cx="270" cy="899" rx="280" ry="4" fill="#000" opacity=".18"/>
+  <g clip-path="url(#bs-tclip)">
+   <rect x="-10" y="830" width="570" height="70" fill="url(#bs-body)"/>
+   <!-- continuous window band -->
+   <path d="M30 846H508C496 852 482 857 466 860H30Z" fill="url(#bs-win)"/>
+   <rect x="30" y="847" width="436" height="2" fill="#7fb3d9" opacity=".55"/>
+   <!-- cockpit glass -->
+   <path d="M436 838C466 838 494 846 516 862L470 862C458 852 448 846 436 845Z" fill="url(#bs-win)"/>
+   <path d="M446 840C468 841 488 847 503 856" stroke="#a9d4f2" stroke-width="1.6" fill="none" opacity=".8"/>
+   <!-- livery -->
+   <path d="M-10 872H520C530 878 536 884 538 890L538 900H-10Z" fill="url(#bs-skirt)"/>
+   <path d="M-10 868H514C518 870 522 872 525 875H-10Z" fill="#ffc20e"/>
+   <path d="M330 866C400 866 470 862 520 846" stroke="#ffc20e" stroke-width="2" fill="none" opacity=".9"/>
+   <!-- roof shine -->
+   <rect x="0" y="836" width="520" height="3" fill="url(#bs-shine)"/>
+   <!-- door seams -->
+   <g stroke="#9fb0ba" stroke-width="1" opacity=".8"><path d="M136 840V870M166 840V870M286 840V870M320 840V870"/></g>
+   <text x="200" y="883" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="8.5" fill="#fff" letter-spacing=".5">BIDV · KHƯT2</text>
+   <text x="356" y="883" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="8.5" fill="#ffc20e">BIDV EXPRESS</text>
+   <!-- LED light strip -->
+   <path d="M512 878C522 880 530 884 534 889" stroke="#fffbe0" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+  </g>
+  <!-- car gaps -->
+  <rect x="148" y="840" width="4" height="54" fill="#22303a"/><rect x="302" y="840" width="4" height="54" fill="#22303a"/>
+  <!-- pantograph -->
+  <path d="M220 834L232 820L250 820M232 820L240 812H262" stroke="#55616a" stroke-width="2" fill="none"/>
+  <!-- headlight beam -->
+  <path d="M536 886L600 870V904Z" fill="url(#bs-beam)" opacity=".9"/>
+  <!-- bogies -->
+  <g fill="#2a3338"><rect x="18" y="892" width="40" height="7" rx="3"/><rect x="100" y="892" width="40" height="7" rx="3"/><rect x="170" y="892" width="40" height="7" rx="3"/><rect x="250" y="892" width="40" height="7" rx="3"/><rect x="330" y="892" width="40" height="7" rx="3"/><rect x="450" y="892" width="40" height="7" rx="3"/></g>
+  <g fill="#3a4448" stroke="#c8d0d3" stroke-width="1.5">
+   <circle class="wheel" cx="28" cy="897" r="5"/><circle class="wheel" cx="48" cy="897" r="5"/><circle class="wheel" cx="110" cy="897" r="5"/><circle class="wheel" cx="130" cy="897" r="5"/>
+   <circle class="wheel" cx="180" cy="897" r="5"/><circle class="wheel" cx="200" cy="897" r="5"/><circle class="wheel" cx="260" cy="897" r="5"/><circle class="wheel" cx="280" cy="897" r="5"/>
+   <circle class="wheel" cx="340" cy="897" r="5"/><circle class="wheel" cx="360" cy="897" r="5"/><circle class="wheel" cx="460" cy="897" r="5"/><circle class="wheel" cx="480" cy="897" r="5"/></g>
+ </g></g></g>
+ <g class="near" id="bs-near"></g>
+</svg>
+<div class="cap"><b>BIDV Hà Nội</b><span>Bộ công cụ KBL - KHƯT2</span></div>
+<div class="bar"><i></i></div>
+<button type="button" id="bidv-skip">Bỏ qua ›</button>
+<script>
+(function(){
+ var NS='http://www.w3.org/2000/svg',seed=7;
+ function rnd(){seed=(seed*16807)%2147483647;return (seed-1)/2147483646}
+ function el(p,tag,a){var e=document.createElementNS(NS,tag);for(var k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e}
+ var far=document.getElementById('bs-far'),mid=document.getElementById('bs-mid'),near=document.getElementById('bs-near');
+ // far: pale skyline
+ for(var x=-1600;x<2200;){var w=40+rnd()*70,h=90+rnd()*200;el(far,'rect',{x:x,y:860-h,width:w,height:h,fill:rnd()<.5?'#cfe0e2':'#dbe6dc'});x+=w+rnd()*10}
+ // mid: pastel Hanoi-style houses, trees, lamps, pillars
+ var cols=['#f2a07b','#f6c86a','#e9876f','#f3d9a6','#9fcbb5','#f0b48f','#e7c3a0'];
+ var ends=[[-1400,1775],[2035,3300]];
+ ends.forEach(function(r){for(var x=r[0];x<r[1];){
+  var w=Math.min(70+rnd()*80,r[1]-x),h=120+rnd()*170,top=860-h,c=cols[Math.floor(rnd()*cols.length)];
+  if(x>1560&&x<2600){h=Math.min(h,140);top=860-h}
+  if(w<30)break;
+  el(mid,'rect',{x:x,y:top,width:w,height:h,fill:c});
+  el(mid,'rect',{x:x-3,y:top-8,width:w+6,height:10,fill:'#b65f4a'});
+  for(var yy=top+18;yy<840;yy+=30)for(var xx=x+10;xx<x+w-14;xx+=20)el(mid,'rect',{x:xx,y:yy,width:9,height:16,rx:4,fill:'#fffaf0',opacity:.9});
+  if(rnd()<.55){var tx=x+w+6,ty=820-rnd()*30;el(mid,'rect',{x:tx-3,y:ty,width:6,height:880-ty,fill:'#7a5538'});
+   el(mid,'circle',{cx:tx,cy:ty-10,r:28+rnd()*12,fill:'#5d9b4f'});el(mid,'path',{d:'M'+(tx)+' '+(ty-46)+'a32 32 0 0 1 0 64z',fill:'#3f7a3a',opacity:.6})}
+  x+=w+(rnd()<.5?24:4)}});
+ for(var p=-1470;p<3400;p+=210){el(mid,'rect',{x:p,y:921,width:22,height:79,fill:'#b19c80'})}
+ // near: catenary poles and bushes (fast)
+ for(var n=-1300;n<4600;n+=230){el(near,'rect',{x:n,y:760,width:7,height:160,fill:'#5b6668'});el(near,'rect',{x:n-30,y:770,width:60,height:5,fill:'#5b6668'})}
+ el(near,'path',{d:'M-1500 785H4800',stroke:'#5b6668','stroke-width':1.5});
+ for(var b=-1500;b<4600;b+=150+rnd()*120){el(near,'ellipse',{cx:b,cy:985,rx:60+rnd()*40,ry:30,fill:rnd()<.5?'#6fae5c':'#4f8d48'})}
+ var svg=document.getElementById('bs-svg');
+ function fit(){var a=innerWidth/innerHeight;if(a>.62){var w=1000*a;svg.setAttribute('viewBox',(300-w/2)+' 0 '+w+' 1000');svg.setAttribute('preserveAspectRatio','xMidYMid meet')}else{svg.setAttribute('viewBox','0 0 600 1000');svg.setAttribute('preserveAspectRatio','xMidYMid slice')}}
+ fit();addEventListener('resize',fit);
+ function hideOld(){var o=document.getElementById('splash');if(o)o.style.display='none'}hideOld();document.addEventListener('DOMContentLoaded',hideOld); /* tạm ẩn màn hình mở đầu xe tuần lộc cũ */
+ var s=document.getElementById('bidv-splash'),done=false;
+ function close(){if(done)return;done=true;s.classList.add('out');setTimeout(function(){s.remove()},750)}
+ document.getElementById('bidv-skip').onclick=close;
+ var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+ setTimeout(close,rm?1500:7000);
+})();
+</script>
+</div>
+<!-- ===== HẾT KHỐI SPLASH ===== -->
+
+
 <div id="splash" role="status" aria-label="Chúc Anh Chị một ngày làm việc hiệu quả"><div class="sp-in"><div class="sp-logo"><img src="logo-bidv-70.png?v=1" alt="BIDV – 70 năm Tự hào phát triển cùng đất nước" onerror="this.outerHTML='<b>BIDV</b>'"></div><div class="sp-msg">Chúc Anh&nbsp;Chị một ngày làm&nbsp;việc hiệu&nbsp;quả</div></div><svg class="sleigh" id="slg" viewBox="-84 -70 470 126" aria-hidden="true"></svg><div class="sp-hint">Chạm để bỏ qua</div></div>
 <header><div class="brand"><div class="mark" id="mark"><img id="logoImg" src="logo-bidv-70.png?v=1" alt="BIDV – 70 năm" hidden><div id="logoK2"><b>K2</b><i></i></div></div>
 <div><h1>KHỐI BÁN LẺ - BIDV HÀ NỘI</h1><p class="motto">Tự hào 70 năm phát triển</p><p class="sub">Công cụ hỗ trợ Soạn thảo Hồ sơ cầm cố</p></div></div></header>
@@ -2229,10 +2400,10 @@ const DN_PROMPT = `Bạn là công cụ nhập liệu cho cán bộ ngân hàng.
 {"loai_hinh":"","ten":"","ten_nuoc_ngoai":"","ten_viet_tat":"","ma_so":"","ngay_dang_ky_lan_dau":"dd/mm/yyyy","ngay_thay_doi_gan_nhat":"dd/mm/yyyy","co_quan_cap":"","dia_chi_tru_so":"","dien_thoai":"","fax":"","email":"","website":"","von_dieu_le_dong":"","nganh_chinh":"","nguoi_dai_dien":{"ho_ten":"","gioi_tinh":"","chuc_danh":"","ngay_sinh":"dd/mm/yyyy","quoc_tich":"","loai_giay_to":"","so_giay_to":"","ngay_cap":"dd/mm/yyyy","noi_cap":"","dia_chi_thuong_tru":""}}
 Quy tắc:
 - loai_hinh: theo tiêu đề giấy, ví dụ "Công ty cổ phần", "Công ty TNHH một thành viên", "Công ty TNHH hai thành viên trở lên", "Doanh nghiệp tư nhân".
-- ten: tên viết bằng tiếng Việt, giữ nguyên chữ in hoa và dấu như trên giấy.
+- ten: tên viết bằng tiếng Việt, giữ nguyên chữ in hoa và dấu như trên giấy; nếu tên dài bị xuống dòng thì nối đủ các dòng thành một tên hoàn chỉnh (tương tự với ten_nuoc_ngoai, ten_viet_tat).
 - ma_so: mã số doanh nghiệp (chỉ chữ số, giữ dấu gạch nếu có).
 - ngay_thay_doi_gan_nhat: ngày của lần "Đăng ký thay đổi" có số lần lớn nhất; để "" nếu chưa thay đổi.
-- co_quan_cap: tên Sở ở góc trên bên trái, ví dụ "Sở Kế hoạch và Đầu tư Thành phố Hà Nội" hoặc "Sở Tài chính Thành phố Hà Nội".
+- co_quan_cap: tên Sở trong khối tiêu đề góc trên bên trái, nằm cạnh Quốc hiệu (bỏ dòng "Phòng Đăng ký kinh doanh…"), ví dụ "Sở Kế hoạch và Đầu tư Thành phố Hà Nội" hoặc "Sở Tài chính Thành phố Hà Nội".
 - dia_chi_tru_so: ghi đủ một dòng.
 - von_dieu_le_dong: chỉ chữ số, đơn vị đồng (ví dụ 5000000000).
 - nganh_chinh: chỉ khi ảnh có danh sách ngành nghề kinh doanh, ghi "mã 4 số - tên ngành" của ngành được đánh dấu là ngành chính; nếu không có thì để "".
@@ -2251,6 +2422,33 @@ function dnLoaiHinh(n) {
 }
 function dnTitle(s) { return dnUp(s).toLowerCase().replace(/(^|\s)(\S)/g, (m, a, b) => a + b.toUpperCase()).replace(/\bVà\b/g, "và"); }
 function dnVon(s) { const d = String(s || "").replace(/[^\d]/g, ""); if (!d) return ""; const t = Number(d) / 1e9; return t ? String(Math.round(t * 1000) / 1000).replace(".", ",") : ""; }
+// Nơi cấp: khối tiêu đề bên trái, cạnh Quốc hiệu ("SỞ TÀI CHÍNH / SỞ KẾ HOẠCH VÀ ĐẦU TƯ THÀNH PHỐ …").
+// Chữ đọc được hay sai dấu và dính liền với Quốc hiệu cùng dòng, nên so khớp trên chữ đã bỏ dấu rồi dựng lại tên chuẩn.
+const dnAsc = (s) => [...String(s)].map((ch) => ch === "đ" ? "d" : ch === "Đ" ? "D" : (ch.normalize("NFD").replace(/[\u0300-\u036f]/g, "") || ch)[0]).join("");
+const DN_TINH = { "HA NOI": "Hà Nội", "HO CHI MINH": "Hồ Chí Minh", "HAI PHONG": "Hải Phòng", "DA NANG": "Đà Nẵng", "CAN THO": "Cần Thơ", "HUE": "Huế",
+  "BAC NINH": "Bắc Ninh", "HUNG YEN": "Hưng Yên", "HAI DUONG": "Hải Dương", "VINH PHUC": "Vĩnh Phúc", "PHU THO": "Phú Thọ", "THAI NGUYEN": "Thái Nguyên",
+  "NINH BINH": "Ninh Bình", "NAM DINH": "Nam Định", "THANH HOA": "Thanh Hóa", "NGHE AN": "Nghệ An", "QUANG NINH": "Quảng Ninh", "BINH DUONG": "Bình Dương", "DONG NAI": "Đồng Nai" };
+function dnCoQuan(L) {
+  const head = [];
+  for (const s of L.slice(0, 14)) {
+    const A = dnAsc(s).toUpperCase();
+    if (/GIAY\s*CHUNG\s*NHAN|MA\s*SO/.test(A)) break;
+    const cut = A.search(/C[O0]NG\s*H[O0]A|D[O0]C\s*L[A4]P|TU\s*DO|HANH\s*PHUC|XA\s*H[O0]I\s*CHU/);
+    const part = (cut >= 0 ? A.slice(0, cut) : A).trim(); if (part) head.push(part);
+  }
+  const H = head.join(" ").replace(/[^A-Z0-9 ]/g, " ").replace(/\s+/g, " ");
+  const so = /S[O0]\s*K[E3]\s*H[O0]A?CH\s*V?A?\s*D[A4]U\s*TU/.test(H) ? "Sở Kế hoạch và Đầu tư" : /S[O0]\s*TAI\s*CHINH/.test(H) ? "Sở Tài chính" : "";
+  if (!so) return "";
+  const m = H.match(/(THANH\s*PH[O0]|TINH)\s+(.+?)(?=\s+(?:PH[O0]NG\b|DANG\s*KY|S[O0]\s)|$)/);
+  if (!m) return so;
+  const key = m[2].trim(), nm = DN_TINH[key] || Object.entries(DN_TINH).find(([k]) => key.startsWith(k))?.[1];
+  let ten = nm;
+  if (!ten) { // tỉnh không có trong danh sách: lấy nguyên văn chữ đọc được từ dòng gốc
+    const src = L.slice(0, 14).join(" "), i = dnAsc(src).toUpperCase().indexOf(key);
+    ten = i >= 0 ? dnTitle(src.slice(i, i + key.length)) : dnTitle(key);
+  }
+  return so + " " + (/TINH/.test(m[1]) ? "tỉnh " : "Thành phố ") + ten;
+}
 // Phân tích chữ đọc được (Tesseract) từ giấy ĐKKD
 function dnParseGCN(raw) {
   const L = String(raw || "").replace(/\r/g, "").split("\n").map((s) => s.replace(/[ \t|]+/g, " ").trim()).filter(Boolean), J = L.join("\n");
@@ -2261,9 +2459,36 @@ function dnParseGCN(raw) {
   if (m) o.ngay1 = dnDMY(m[1], m[2], m[3]);
   let best = 0; const reT = /thay\s*đ[ổo]i\s*l[ầa]n\s*th[ứu]\s*:?\s*(\d+)[^\n]{0,12}?ng[àa]y\s*(\d{1,2})\s*th[áa]ng\s*(\d{1,2})\s*n[ăa]m\s*(\d{4})/gi;
   while ((m = reT.exec(J))) if (+m[1] >= best) { best = +m[1]; o.ngaydc = dnDMY(m[2], m[3], m[4]); }
-  o.ten = g(/vi[ếe]t\s*b[ằa]ng\s*ti[ếe]ng\s*vi[ệe]t\s*:?\s*([^\n]+)/i);
-  o.ten_nn = g(/vi[ếe]t\s*b[ằa]ng\s*ti[ếe]ng\s*n[ướu][ớo]c\s*ngo[àa]i\s*:?\s*([^\n]+)/i);
-  o.ten_vt = g(/(?:t[êe]n\s*[^\n:]{0,20})?vi[ếe]t\s*t[ắa]t\s*:?\s*([^\n]+)/i);
+  // Dự phòng: 1–3 dòng ngay dưới "Mã số doanh nghiệp" luôn là ngày đăng ký lần đầu / thay đổi (chữ nghiêng hay bị đọc sai dấu)
+  if (!o.ngay1 || !o.ngaydc) {
+    const fixD = (s) => s.replace(/(?<=\d)[Oo]|[Oo](?=\d)/g, "0").replace(/(?<=\d)[Il|]|[Il|](?=\d)/g, "1");
+    const dOf = (s) => { s = fixD(s); let q = s.match(/ng[^\s\d]{0,3}\s*:?\s*(\d{1,2})\s*(?:th[^\s\d]{0,4}|[\/.\-])\s*(\d{1,2})\s*(?:n[^\s\d]{0,3}|[\/.\-])\s*((?:19|20)\d{2})/i)
+        || s.match(/(\d{1,2})\s*[\/.\-]\s*(\d{1,2})\s*[\/.\-]\s*((?:19|20)\d{2})/) || s.match(/(\d{1,2})\D{1,12}?(\d{1,2})\D{1,12}?((?:19|20)\d{2})/);
+      return q && +q[1] >= 1 && +q[1] <= 31 && +q[2] >= 1 && +q[2] <= 12 ? dnDMY(q[1], q[2], q[3]) : ""; };
+    const k = L.findIndex((s) => /m[ãa]\s*s[ốo]\s*(?:doanh\s*nghi|thu)/i.test(s));
+    if (k >= 0) {
+      let b2 = -1;
+      for (let j = k + 1; j < Math.min(L.length, k + 5); j++) {
+        const s = L[j]; if (/^\s*\d\s*[.)]|t[êe]n\s*c[ôo]ng\s*ty/i.test(s)) break;
+        const chg = /thay|th[ứưu]\s*:?\s*\d|l[ầa]n\s*th/i.test(s);
+        const n = chg ? ((fixD(s).match(/th[^\s\d]{0,2}\s*:?\s*(\d{1,2})\s*[,;.]/i) || [])[1] || 0) : 0;
+        const d = dOf(chg ? fixD(s).replace(/th[^\s\d]{0,2}\s*:?\s*\d{1,2}\s*[,;.]/i, " ") : s);
+        if (!d) continue;
+        if (chg) { if (!o.ngaydc || +n >= b2) { if (+n >= b2) { b2 = +n; o.ngaydc = o.ngaydc && b2 < best ? o.ngaydc : d; } } }
+        else if (!o.ngay1) o.ngay1 = d;
+      }
+    }
+  }
+  // Tên dài có thể xuống 1–2 dòng: nối các dòng tiếp theo cho tới khi gặp mục mới
+  const LBL = /^(?:[*•\-\s]*)(?:t[êe]n\s*c[ôo]ng\s*ty|t[êe]n\s*doanh\s*nghi[ệe]p|t[êe]n\s*vi[ếe]t|\d{1,2}\s*[.)]|đ[ịi]a\s*ch[ỉi]|tr[ụu]\s*s[ởo]|đi[ệe]n\s*tho[ạa]i|fax|e-?mail|website|m[ãa]\s*s[ốo]|v[ốo]n|ng[ưu][ờo]i|th[ôo]ng\s*tin|ch[ủu]\s*s[ởo]|h[ọo][\s,]|ng[àa]y|đ[ăa]ng\s*k[ýy])/i;
+  const upOK = (s) => { const a = s.replace(/[^A-Za-zÀ-ỹ]/g, ""); return a.length >= 2 && (a.match(/[a-zà-ỹ]/g) || []).length <= a.length * 0.25; };
+  const gML = (re) => { for (let k = 0; k < L.length; k++) { const m = L[k].match(re); if (!m) continue;
+      let v = m[1].trim();
+      for (let j = k + 1, n = 0; j < L.length && n < 3; j++, n++) { const s = L[j]; if (LBL.test(s) || !upOK(s)) break; v += " " + s; }
+      return dnUp(v); } return ""; };
+  o.ten = gML(/vi[ếe]t\s*b[ằa]ng\s*ti[ếe]ng\s*vi[ệe]t\s*:?\s*(.*)$/i);
+  o.ten_nn = gML(/vi[ếe]t\s*b[ằa]ng\s*ti[ếe]ng\s*n[ướu][ớo]c\s*ngo[àa]i\s*:?\s*(.*)$/i);
+  o.ten_vt = gML(/(?:t[êe]n\s*[^\n:]{0,20})?vi[ếe]t\s*t[ắa]t\s*:?\s*(.*)$/i);
   m = J.match(/tr[ụu]\s*s[ởo]\s*ch[íi]nh\s*:?\s*\n?([\s\S]{5,220}?)(?=\n\s*(?:đi[ệe]n\s*tho[ạa]i|fax|email|website|\d\.\s*v[ốo]n|v[ốo]n))/i);
   if (m) o.dc = dnUp(m[1].replace(/\n/g, " "));
   o.dt = g(/đi[ệe]n\s*tho[ạa]i\s*:?\s*([\d][\d\s.()+\-]{7,16}\d)/i).replace(/[^\d+]/g, "");
@@ -2271,22 +2496,33 @@ function dnParseGCN(raw) {
   o.email = g(/e-?mail\s*:?\s*([\w.+\-]+@[\w\-]+(?:\.[\w\-]+)+)/i);
   o.web = g(/website\s*:?\s*((?:https?:\/\/)?[\w\-]+(?:\.[\w\-]+)+\S*)/i);
   o.von = g(/v[ốo]n\s*đi[ềe]u\s*l[ệe]\s*:?\s*([\d.,\s]{4,30})\s*đ[ồo]ng/i);
-  m = J.match(/(S[ỞO]\s*(?:K[ẾE]\s*HO[ẠA]CH\s*V[ÀA]\s*Đ[ẦA]U\s*T[ƯU]|T[ÀA]I\s*CH[ÍI]NH)[^\n]*)(?:\n([^\n]*(?:TH[ÀA]NH\s*PH[ỐO]|T[ỈI]NH)[^\n]*))?/);
-  if (m) o.coquan = dnTitle(m[1] + (m[2] && !/TH[ÀA]NH\s*PH[ỐO]|T[ỈI]NH/.test(m[1]) ? " " + m[2] : ""));
+  o.coquan = dnCoQuan(L);
   m = J.match(/GI[ẤA]Y\s*CH[ỨU]NG\s*NH[ẬA]N\s*Đ[ĂA]NG\s*K[ÝY]\s*DOANH\s*NGHI[ỆE]P\s*\n?\s*([^\n]+)/i);
   o.loai = dnLoaiHinh((m ? m[1] : "") + " " + o.ten);
-  const i = J.search(/ng[ưu][ờo]i\s*đ[ạa]i\s*di[ệe]n\s*theo\s*ph[áa]p\s*lu[ậa]t/i);
+  // Người đại diện theo pháp luật: so khớp trên chữ đã bỏ dấu (chữ đọc được hay sai dấu), lấy lại nguyên văn từ chữ gốc.
+  // Hỗ trợ cả mẫu cũ ("Họ và tên", "Sinh ngày", "Số giấy tờ") và mẫu mới ("Họ, chữ đệm và tên", "Ngày, tháng, năm sinh", "Số định danh cá nhân").
+  const JA = dnAsc(J), i = JA.search(/NG[UU]OI\s*DAI\s*DIEN\s*THEO\s*PHAP\s*LUAT/i);
   if (i >= 0) {
-    const S = J.slice(i);
-    o.nd.ho_ten = g(/h[ọo]\s*v[àa]\s*t[êe]n\s*:?\s*([^\n]+?)(?:\s*gi[ớo]i\s*t[íi]nh.*)?$/im, S).replace(/^[*•\-\s]+/, "");
-    o.nd.gioi_tinh = g(/gi[ớo]i\s*t[íi]nh\s*:?\s*(nam|n[ữu])/i, S);
-    o.nd.chuc_danh = g(/ch[ứu]c\s*danh\s*:?\s*([^\n]+)/i, S);
-    m = S.match(/sinh\s*ng[àa]y\s*:?\s*(\d{1,2})\s*\/\s*(\d{1,2})\s*\/\s*(\d{4})/i); if (m) o.nd.dob = dnDMY(m[1], m[2], m[3]);
-    o.nd.so = g(/s[ốo]\s*(?:gi[ấa]y\s*t[ờo][^:\n]{0,40}|c[ăa]n\s*c[ướu][ớo]c[^:\n]{0,20}|cccd|cmnd)\s*:?\s*(\d{9,12})/i, S);
-    m = S.match(/ng[àa]y\s*c[ấa]p\s*:?\s*(\d{1,2})\s*\/\s*(\d{1,2})\s*\/\s*(\d{4})/i); if (m) o.nd.issue = dnDMY(m[1], m[2], m[3]);
-    o.nd.noi_cap = g(/n[ơo]i\s*c[ấa]p\s*:?\s*([^\n]+)/i, S);
-    m = S.match(/(?:đ[ịi]a\s*ch[ỉi]\s*th[ườu][ờo]ng\s*tr[úu]|n[ơo]i\s*th[ườu][ờo]ng\s*tr[úu]|đ[ịi]a\s*ch[ỉi]\s*li[êe]n\s*l[ạa]c)\s*:?\s*([^\n]+(?:\n(?!\s*(?:đ[ịi]a\s*ch[ỉi]|ch[ỗo]\s*[ởo]|ng[àa]y|n[ơo]i|\d\.|tr[ưu][ởo]ng|k[ýy])).[^\n]*)?)/i);
-    if (m) o.nd.dc = dnUp(m[1].replace(/\n/g, " "));
+    const S = J.slice(i), SA = JA.slice(i);
+    const ga = (re) => { const q = new RegExp(re.source, re.flags.includes("d") ? re.flags : re.flags + "d").exec(SA); return q ? { q, v: S.slice(q.indices[1][0], q.indices[1][1]) } : null; };
+    const dig = (s) => String(s || "").replace(/[Oo]/g, "0").replace(/[Il|]/g, "1").replace(/\D/g, "");
+    let r = ga(/H[O0][^\n:]{0,25}?TEN\s*:?\s*([^\n]+?)\s*(?:GIOI\s*TINH.*)?$/im);
+    if (r) o.nd.ho_ten = dnUp(r.v.replace(/^[*•\-\s]+/, ""));
+    r = ga(/GIOI\s*TINH\s*:?\s*(NAM|NU)\b/i); if (r) o.nd.gioi_tinh = /^nu/i.test(dnAsc(r.v)) ? "Nữ" : "Nam";
+    r = ga(/CHUC\s*DANH\s*:?\s*([^\n]+)/i);
+    if (r) { const A = dnAsc(r.v).toUpperCase().replace(/\s+/g, " ").trim();
+      const CD = [["TONG GIAM DOC", "Tổng giám đốc"], ["PHO GIAM DOC", "Phó giám đốc"], ["GIAM DOC", "Giám đốc"], ["CHU TICH HOI DONG QUAN TRI", "Chủ tịch Hội đồng quản trị"],
+        ["CHU TICH HOI DONG THANH VIEN", "Chủ tịch Hội đồng thành viên"], ["CHU TICH CONG TY", "Chủ tịch công ty"], ["CHU DOANH NGHIEP", "Chủ doanh nghiệp"]];
+      const f = CD.find(([k]) => A.startsWith(k)); o.nd.chuc_danh = f && A.length <= f[0].length + 2 ? f[1] : dnUp(r.v); }
+    r = ga(/(?:SINH\s*NGAY|NGAY[^\n:]{0,22}SINH)\s*:?\s*([0-9OoIl]{1,2}\s*[\/.\-]\s*[0-9OoIl]{1,2}\s*[\/.\-]\s*[0-9OoIl]{4})/i);
+    if (r) { const p = r.v.split(/\s*[\/.\-]\s*/).map(dig); if (+p[0] >= 1 && +p[0] <= 31 && +p[1] >= 1 && +p[1] <= 12) o.nd.dob = dnDMY(p[0], p[1], p[2]); }
+    r = ga(/(?:S[O0]\s*DINH\s*DANH[^:\n\d]{0,15}|S[O0]\s*GIAY\s*T[O0][^:\n\d]{0,40}|CAN\s*CUOC[^:\n\d]{0,20}|CCCD|CMND)\s*:?\s*([0-9OoIl][0-9OoIl ]{8,15})/i);
+    if (r) { const d = dig(r.v); if (d.length >= 9 && d.length <= 12) o.nd.so = d; }
+    r = ga(/NGAY\s*CAP\s*:?\s*([0-9OoIl]{1,2}\s*[\/.\-]\s*[0-9OoIl]{1,2}\s*[\/.\-]\s*[0-9OoIl]{4})/i);
+    if (r) { const p = r.v.split(/\s*[\/.\-]\s*/).map(dig); o.nd.issue = dnDMY(p[0], p[1], p[2]); }
+    r = ga(/N[O0]I\s*CAP\s*:?\s*([^\n]+)/i); if (r) o.nd.noi_cap = dnUp(r.v);
+    r = ga(/(?:[^\n:]{0,30}THUONG\s*TRU|DIA\s*CHI\s*LIEN\s*LAC|CHO\s*[O0]\s*HIEN\s*TAI)\s*:?\s*([^\n]+(?:\n(?!\s*(?:DIA\s*CHI|CHO\s*O|NGAY|N[O0]I|CHUC|H[O0][\s,]|S[O0]\s|QUOC|GIOI|\*|\d\s*[.)]|TRUONG|KY|THONG\s*TIN))[^\n]*){0,2})/i);
+    if (r) o.nd.dc = dnUp(r.v.replace(/\n/g, " "));
   }
   return o;
 }
@@ -2525,7 +2761,7 @@ $("dnClear").onclick = () => {
 };
 
 
-// ---- ảnh CCCD in vào cuối biểu mẫu: mỗi người 1 trang (mặt trước trên, mặt sau dưới) ----
+// ---- ảnh CCCD in vào cuối biểu mẫu: Giám đốc 1 trang, Kế toán trưởng 1 trang (mặt trước trên, mặt sau dưới) ----
 function dnDrawing(rid, cx, cy, id) {
   return '<w:p><w:pPr><w:spacing w:before="60" w:after="60"/><w:jc w:val="center"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="' + cx + '" cy="' + cy + '"/><wp:docPr id="' + id + '" name="CCCD ' + id + '"/>'
     + '<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">'
@@ -2533,21 +2769,32 @@ function dnDrawing(rid, cx, cy, id) {
     + '<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + cx + '" cy="' + cy + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>';
 }
 const dnPara = (t, o) => '<w:p><w:pPr>' + (o && o.br ? '<w:pageBreakBefore/>' : '') + '<w:spacing w:before="' + ((o && o.bf) || 60) + '" w:after="60"/><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/>' + (o && o.b ? '<w:b/>' : '') + (o && o.c ? '<w:color w:val="006B68"/>' : '') + '<w:sz w:val="' + ((o && o.sz) || 24) + '"/></w:rPr><w:t xml:space="preserve">' + mtEsc(t) + '</w:t></w:r></w:p>';
+// Ô trống có viền để dán/in bản sao giấy tờ khi chưa chụp ảnh mặt đó
+const dnBox = (label) => '<w:tbl><w:tblPr><w:tblW w:w="8504" w:type="dxa"/><w:jc w:val="center"/><w:tblBorders><w:top w:val="dashed" w:sz="6" w:color="7F9C9A"/><w:left w:val="dashed" w:sz="6" w:color="7F9C9A"/><w:bottom w:val="dashed" w:sz="6" w:color="7F9C9A"/><w:right w:val="dashed" w:sz="6" w:color="7F9C9A"/></w:tblBorders></w:tblPr><w:tblGrid><w:gridCol w:w="8504"/></w:tblGrid>'
+  + '<w:tr><w:trPr><w:trHeight w:val="5600" w:hRule="exact"/></w:trPr><w:tc><w:tcPr><w:tcW w:w="8504" w:type="dxa"/><w:vAlign w:val="center"/></w:tcPr>' + dnPara(label, { sz: 22 }).replace('<w:r><w:rPr>', '<w:r><w:rPr><w:i/>') + '</w:tc></w:tr></w:tbl>';
+// Cuối file in luôn có 2 trang riêng: Giám đốc (người đại diện theo pháp luật) và Kế toán trưởng — mỗi trang mặt trước ở trên, mặt sau ở dưới.
+// Có ảnh thì in ảnh, chưa có ảnh thì để ô trống để kẹp/dán bản sao.
 async function dnImgPages(F, pl4) {
-  const who = [["P1", "NGƯỜI ĐẠI DIỆN THEO PHÁP LUẬT", F.P1_TEN, F.P1_SO], ["P3", (dv("dnP3Chuc") || "Kế toán trưởng").toUpperCase(), F.P3_TEN, F.P3_SO]];
-  if (pl4 && $("dnGoi").value === "G2" && ["U2", "U3"].some((u) => dv("dn" + u + "Who") === "P4")) who.push(["P4", "NGƯỜI SỬ DỤNG BIDV DIRECT THỨ 3", dv("dnP4Ten"), dv("dnP4So")]);
-  let xml = "", n = 0; const media = {}, MAXW = 5400000, MAXH = 4100000;
-  for (const [P, title, name, so] of who) {
-    const sides = ["f", "b"].filter((sd) => DN.img[P][sd]); if (!sides.length) continue;
-    xml += dnPara("ẢNH GIẤY TỜ TÙY THÂN – " + title, { br: 1, b: 1, c: 1, sz: 28, bf: 0 })
-      + dnPara("Ông/Bà: " + (name || "…") + "   –   Số: " + (so || "…") + "   –   Doanh nghiệp: " + (F.TC_TEN || "…"), { sz: 22 });
-    for (const sd of sides) {
-      const c0 = DN.img[P][sd], k = Math.min(1, 1800 / Math.max(c0.width, c0.height)), c = document.createElement("canvas");
+  const cd1 = (dv("dnP1Chuc") || "Giám đốc").toUpperCase(), cd3 = (dv("dnP3Chuc") || "Kế toán trưởng").toUpperCase();
+  const who = [["P1", cd1, F.P1_TEN, F.P1_SO, 1], ["P3", cd3, F.P3_TEN, F.P3_SO, 1]];
+  if (pl4 && $("dnGoi").value === "G2" && ["U2", "U3"].some((u) => dv("dn" + u + "Who") === "P4")) who.push(["P4", "NGƯỜI SỬ DỤNG BIDV DIRECT THỨ 3", dv("dnP4Ten"), dv("dnP4So"), 0]);
+  let xml = "", n = 0; const media = {}, MAXW = 5400000, MAXH = 4000000;
+  for (const [P, title, name, so, always] of who) {
+    const img = DN.img[P] || {}, has = ["f", "b"].filter((sd) => img[sd]);
+    if (!has.length && !always) continue;
+    xml += dnPara("BẢN SAO GIẤY TỜ TÙY THÂN – " + title, { br: 1, b: 1, c: 1, sz: 28, bf: 0 })
+      + dnPara("Ông/Bà: " + (name || "……………………………") + "   –   Số: " + (so || "……………………") + "   –   Doanh nghiệp: " + (F.TC_TEN || "…"), { sz: 22 });
+    for (const sd of ["f", "b"]) {
+      const lab = sd === "f" ? "Mặt trước" : "Mặt sau";
+      xml += dnPara(lab, { b: 1, sz: 22, bf: 160 });
+      const c0 = img[sd];
+      if (!c0) { xml += dnBox("(Dán/in bản sao " + lab.toLowerCase() + " giấy tờ tùy thân tại đây)"); continue; }
+      const k = Math.min(1, 1800 / Math.max(c0.width, c0.height)), c = document.createElement("canvas");
       c.width = Math.round(c0.width * k); c.height = Math.round(c0.height * k); c.getContext("2d").drawImage(c0, 0, 0, c.width, c.height);
       const bytes = new Uint8Array(await (await dnBlob(c, 0.85)).arrayBuffer());
       n++; media["word/media/dn_" + n + ".jpeg"] = bytes;
       const s = Math.min(MAXW / c.width, MAXH / c.height);
-      xml += dnPara(sd === "f" ? "Mặt trước" : "Mặt sau", { b: 1, sz: 22, bf: 200 }) + dnDrawing("rIdDn" + n, Math.round(c.width * s), Math.round(c.height * s), 9200 + n);
+      xml += dnDrawing("rIdDn" + n, Math.round(c.width * s), Math.round(c.height * s), 9200 + n);
     }
   }
   return { xml, media };
