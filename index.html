@@ -346,7 +346,15 @@ main{margin-top:-30px}
 @keyframes bcW{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .ic-e{background:light-dark(#fde7e3,#3b211d);color:light-dark(#b04a2f,#ffb59f)}
 </style>
-<style id="theme-noel">
+<style id="theme-bidv">
+/* GIAO DIỆN: Xanh BIDV cho toàn app; màn hình chờ (chào đầu + chờ BCTC) giữ màu đỏ Giáng sinh */
+#splash,#bcWait{--teal:#b3122a;--teal2:#c8102e}
+#splash{background:linear-gradient(100deg,#8e0d1d 0%,#a8122a 55%,#c0182f 100%)!important}
+#bcWait{background:linear-gradient(160deg,#b3122a,#1b0508)}
+.ic-a{background:var(--mint);color:var(--teal2)}
+</style>
+<!-- Giao diện đỏ Giáng sinh cũ: đang tắt (media="not all"). Muốn bật lại thì xóa media="not all". -->
+<style id="theme-noel" media="not all">
 /* GIAO DIỆN: Đỏ nhung Giáng sinh */
 :root{--teal:#b3122a;--teal2:#c8102e;--gold:#f5b70f;
  --bg:light-dark(#fdf1f2,#170a0c);--ink:light-dark(#3a1218,#f3e4e6);--mute:light-dark(#7a5a5e,#b9a0a3);
