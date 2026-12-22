@@ -525,7 +525,7 @@ footer{color:#f3cdd2!important}
    <div><div class="slotlbl">Mặt sau</div><div class="slot" id="mtSlotB"></div>
     <div class="slotbtns one"><label class="chip">Chụp mặt sau<input type="file" accept="image/*" capture="environment" class="mtIn" data-side="back"></label></div></div>
   </div>
-  <div class="slotbtns one"><label class="chip">Ảnh có sẵn (chọn cả 2 mặt cùng lúc)<input type="file" accept="image/*" multiple class="mtIn2"></label></div>
+  <div class="slotbtns one"><label class="chip">Ảnh/PDF có sẵn (chọn cả 2 mặt cùng lúc)<input type="file" accept="image/*" multiple class="mtIn2"></label></div>
   <div class="chips"><button type="button" class="chip hide" id="mtAiBtn">Đọc lại</button><button type="button" class="chip hide" id="mtLiveBtn">🎥 Mở camera có khung</button></div>
   <p class="hint" id="mtImgNote"></p>
   <p class="hint" id="mtReadNote"></p>
@@ -562,7 +562,7 @@ footer{color:#f3cdd2!important}
  <div class="dnsrc">
   <div class="dnsrch"><b>Giấy chứng nhận ĐKDN / ĐKKD</b><small id="dnGcnCount">Chụp lần lượt từng trang (tối đa 4 trang)</small></div>
   <div class="thumbs" id="dnGcnThumbs"></div>
-  <div class="slotbtns"><label class="chip">Chụp trang<input type="file" accept="image/*" capture="environment" class="dnIn" data-k="gcn"></label><label class="chip">Ảnh có sẵn<input type="file" accept="image/*" multiple class="dnIn" data-k="gcn"></label></div>
+  <div class="slotbtns"><label class="chip">Chụp trang<input type="file" accept="image/*" capture="environment" class="dnIn" data-k="gcn"></label><label class="chip">Ảnh/PDF có sẵn<input type="file" accept="image/*" multiple class="dnIn" data-k="gcn"></label></div>
   <div class="chips"><button type="button" class="chip hide" id="dnGcnRead">🔎 Đọc lại giấy ĐKKD</button><button type="button" class="chip hide" id="dnGcnClr">Xoá ảnh</button></div>
   <div class="mtmsg" id="dnGcnMsg"></div>
  </div>
@@ -702,6 +702,34 @@ const L = { jszip: ["jszip.min.js", J + "jszip@3.10.1/dist/jszip.min.js"], docx:
 const add = (u) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = u; s.onload = () => ok(u); s.onerror = () => { s.remove(); no(new Error("x")); }; document.head.append(s); });
 window.k2Lib = (n) => done[n] || (done[n] = add(here(L[n][0])).then(() => true, () => add(L[n][1]).then(() => false)).catch(() => { delete done[n]; throw new Error("không tải được bộ đọc (" + n + "). Tải lại trang, nếu vẫn lỗi hãy thử mạng khác"); }));
 window.k2Pdf = async () => { const own = await k2Lib("pdf"); pdfjsLib.GlobalWorkerOptions.workerSrc = own ? here("pdf.worker.min.js") : C + "pdf.worker.min.js"; };
+/* PDF (bản scan CCCD, giấy ĐKKD) → mỗi trang thành 1 ảnh JPEG, để các bước đọc ảnh phía sau dùng như ảnh chụp */
+window.k2IsPdf = (f) => f && (f.type === "application/pdf" || /\.pdf$/i.test(f.name || ""));
+window.k2Expand = async (files, maxPages) => {
+  const out = [];
+  for (const f of files) {
+    if (!k2IsPdf(f)) { out.push(f); continue; }
+    await k2Pdf();
+    const doc = await pdfjsLib.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise;
+    for (let n = 1; n <= doc.numPages && out.length < (maxPages || 8); n++) {
+      const p = await doc.getPage(n), v = p.getViewport({ scale: 1 }), vp = p.getViewport({ scale: Math.min(4, 2600 / Math.max(v.width, v.height)) });
+      const cv = document.createElement("canvas"); cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
+      const g = cv.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, cv.width, cv.height);
+      await p.render({ canvasContext: g, viewport: vp }).promise;
+      const b = await new Promise((ok) => cv.toBlob(ok, "image/jpeg", 0.92)); cv.width = cv.height = 0;
+      out.push(new File([b], (f.name || "file").replace(/\.pdf$/i, "") + "-trang" + n + ".jpg", { type: "image/jpeg" }));
+    }
+  }
+  return out;
+};
+/* Trên máy tính: cho chọn cả PDF ở mọi nút chọn ảnh (điện thoại giữ nguyên để nút Chụp vẫn mở camera) */
+document.addEventListener("DOMContentLoaded", () => {
+  const desk = !(window.matchMedia && matchMedia("(pointer: coarse)").matches);
+  const fix = (root) => root.querySelectorAll('input[type=file][accept="image/*"]').forEach((i) => {
+    if (i.capture && !desk) return;
+    i.accept = "image/*,application/pdf,.pdf"; if (desk) i.removeAttribute("capture");
+  });
+  fix(document); new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => n.querySelectorAll && fix(n)))).observe(document.body, { childList: true, subtree: true });
+});
 window.k2Ocr = async (o) => { const own = await k2Lib("tess"); return Tesseract.createWorker("vie", 1, own ? Object.assign({ workerPath: here("tess/worker.min.js"), corePath: here("tess"), langPath: here("tess"), gzip: false, workerBlobURL: false }, o) : o); };
 })();
 </script>
@@ -1917,8 +1945,9 @@ document.querySelectorAll("#mtMode button").forEach((b) => b.onclick = () => {
 const mtTop = (() => { try { return window.self === window.top; } catch (e) { return false; } })();
 if (mtTop && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) $("mtLiveBtn").classList.remove("hide");
 $("mtLiveBtn").onclick = () => mtOpenCam(MT.front && !MT.back ? "back" : "front");
-document.querySelectorAll("input.mtIn").forEach((i) => i.addEventListener("change", () => {
-  const f = i.files && i.files[0]; if (!f) return;
+document.querySelectorAll("input.mtIn").forEach((i) => i.addEventListener("change", async () => {
+  let f = i.files && i.files[0]; if (!f) return;
+  if (k2IsPdf(f)) { i.value = ""; try { f = (await k2Expand([f], 1))[0]; } catch (e) { mtMsg("Không mở được file PDF: " + e.message, "warn"); return; } }
   const side = i.dataset.side || MT.side; mtStopCam(); MT.side = side; if (side === "front") MT.qr = null;
   mtLoadFile(f); i.value = "";
 }));
@@ -1951,7 +1980,7 @@ function dnIdHTML(P) {
   return '<div class="dnsrc"><div class="dnsrch"><b>CCCD / Căn cước – ' + DN_IDT[P] + '</b></div><div class="slots" style="margin-top:8px">'
     + ["f", "b"].map((sd) => '<div><div class="slotlbl">' + (sd === "f" ? "Mặt trước" : "Mặt sau") + '</div><div class="slot" id="dn' + P + "S" + sd + '"><span>Chưa có ảnh</span></div>'
       + '<div class="slotbtns one"><label class="chip">Chụp ' + (sd === "f" ? "mặt trước" : "mặt sau") + '<input type="file" accept="image/*" capture="environment" class="dnIn" data-k="' + P + '" data-s="' + sd + '"></label></div></div>').join("")
-    + '</div><div class="slotbtns one"><label class="chip">Ảnh có sẵn (chọn cả 2 mặt cùng lúc)<input type="file" accept="image/*" multiple class="dnIn" data-k="' + P + '" data-s="auto"></label></div>'
+    + '</div><div class="slotbtns one"><label class="chip">Ảnh/PDF có sẵn (chọn cả 2 mặt cùng lúc)<input type="file" accept="image/*" multiple class="dnIn" data-k="' + P + '" data-s="auto"></label></div>'
     + '<div class="mtmsg" id="dn' + P + 'Msg"></div></div>';
 }
 ["P1", "P3", "P4"].forEach((P) => { $("dnId" + P).innerHTML = dnIdHTML(P); });
@@ -2437,7 +2466,9 @@ function dnEngineNote() { if (!$("dnEngineNote")) return;
     : "CCCD: đọc mã QR ngay trên máy; không có mã QR thì tự đọc chữ trên thẻ. Giấy ĐKKD: bộ nhận dạng chữ chạy trên máy (lần đầu tải ~10MB), ảnh không gửi đi đâu. Ảnh chụp thẳng, đủ sáng sẽ đọc chính xác hơn; luôn đối chiếu lại với giấy gốc.";
 }
 document.querySelectorAll("input.dnIn").forEach((inp) => inp.addEventListener("change", async () => {
-  const fs = [...(inp.files || [])], k = inp.dataset.k; inp.value = ""; if (!fs.length) return;
+  let fs = [...(inp.files || [])]; const k = inp.dataset.k; inp.value = ""; if (!fs.length) return;
+  if (fs.some(k2IsPdf)) { const mid = k === "gcn" ? "dnGcnMsg" : "dn" + k + "Msg"; dnMsg(mid, "Đang mở file PDF…", "ok");
+    try { fs = await k2Expand(fs, k === "gcn" ? 4 : 2); dnMsg(mid, ""); } catch (e) { dnMsg(mid, "Không mở được file PDF: " + e.message, "warn"); return; } }
   if (k === "gcn") {
     for (const f of fs) { if (DN.gcn.length >= 4) break; try { DN.gcn.push(await dnLoadImg(f, 2600)); } catch (e) { dnMsg("dnGcnMsg", e.message, "warn"); } }
     dnGcnUI(); dnReadGCN();
@@ -2646,7 +2677,9 @@ $("dnNganh").addEventListener("change", () => { const v = $("dnNganh").value.tri
 
 // ---- Cá nhân: chọn 2 ảnh (mặt trước + mặt sau) trong một lần ----
 document.querySelectorAll("input.mtIn2").forEach((inp) => inp.addEventListener("change", async () => {
-  const fs = [...(inp.files || [])].slice(0, 2); inp.value = ""; if (!fs.length) return;
+  let fs = [...(inp.files || [])]; inp.value = ""; if (!fs.length) return;
+  if (fs.some(k2IsPdf)) { mtMsg("Đang mở file PDF…", "ok"); try { fs = await k2Expand(fs, 2); } catch (e) { mtMsg("Không mở được file PDF: " + e.message, "warn"); return; } }
+  fs = fs.slice(0, 2);
   mtStopCam(); mtMsg("Đang tìm mã QR…", "ok");
   const info = [];
   for (const f of fs) { let raw = null; try { raw = dnQRraw(await dnLoadImg(f, 2400)); } catch (e) {} info.push({ f, raw, q: mtParseQR(raw) }); }
